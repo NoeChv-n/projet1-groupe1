@@ -318,7 +318,54 @@ def ecart_autoroute_par_departement(
     return pd.DataFrame(resultats)
 
 
-  
+# --- Axe QA-1 (Hafsa) ---
+
+def ecart_departements_au_75(prix_hebdo: pd.DataFrame) -> pd.DataFrame:
+    """Écart de prix médian de chaque département au 75, année par année (QA-1.1, H-2).
+
+    Entrée : sortie de prix_hebdo_par_station() issue de la table jointe (D-18 appliquée).
+    Responsable : Hafsa.
+    Sortie : DataFrame avec annee, departement, prix_median, nb_stations,
+    écarts au 75 (cts/L, %, €/100L) et écart au moins cher (cts/L, %).
+    """
+    df = prix_hebdo.copy()
+    df[COL_DEPARTEMENT] = df[COL_DEPARTEMENT].astype(str)
+    df["annee"] = pd.to_datetime(df["semaine"]).dt.year
+
+    resultats = []
+    for annee, groupe in df.groupby("annee"):
+        stats = prix_median_par_departement(groupe)
+        ligne_75 = stats.loc[stats[COL_DEPARTEMENT] == "75", "prix_median"]
+        if ligne_75.empty:
+            continue
+
+        prix_75 = ligne_75.iloc[0]
+        ecart = stats["prix_median"] - prix_75
+
+        stats["annee"] = annee
+        stats["ecart_75_cts"] = (ecart * 100).round(2)
+        stats["ecart_75_pct"] = (ecart / prix_75 * 100).round(2)
+        # D-09 : 1 ct/L équivaut à 1 € pour 100 L
+        stats["ecart_75_eur_100l"] = stats["ecart_75_cts"]
+
+        resultats.append(stats)
+
+    if not resultats:
+        return pd.DataFrame()
+
+    colonnes = [
+        "annee",
+        COL_DEPARTEMENT,
+        "prix_median",
+        "nb_stations",
+        "ecart_75_cts",
+        "ecart_75_pct",
+        "ecart_75_eur_100l",
+        "ecart_cts",
+        "ecart_pct",
+    ]
+    return pd.concat(resultats, ignore_index=True)[colonnes]
+
 
 def prix_median_par_commune(
     historique_joint: pd.DataFrame, min_stations: int = 5
