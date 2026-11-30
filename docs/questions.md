@@ -19,7 +19,7 @@
 |---|---|---|---|---|
 | QA-2.1 | Quel est l'écart entre le prix médian de chaque mois et le prix médian de son année ? | `prix@maj`, `prix@nom`, `prix@valeur` | Écart mensuel en cts et en % | Validée |
 | QA-2.2 | Ce profil mensuel se retrouve-t-il d'une année sur l'autre ? | `prix@maj`, `prix@nom`, `prix@valeur` | Écarts mensuels comparés par année | Validée |
-| QA-2.3 | Le prix médian diffère-t-il selon le jour de la semaine ? | `prix@maj`, `prix@nom`, `prix@valeur` | Écart par jour en cts | Validée (Q-05), exploratoire : si les données ne permettent pas de conclure, on explique pourquoi |
+| QA-2.3 | Le prix médian diffère-t-il selon le jour de la semaine ? | `prix@maj`, `prix@nom`, `prix@valeur` | Écart par jour en cts | Validée (Q-05), exploratoire. **Non concluante** (2026-11-30, #44) : avec D-20, écarts entre jours de −0,3 à +0,3 ct/L, de l'ordre de la précision des prix publiés ; plusieurs changent de signe avec une règle de 3 jours |
 
 ### QA-3 · Quel est le surcoût réel de l'autoroute ?
 | N° | Sous-question | Colonnes / variables | Indicateur | Statut |
