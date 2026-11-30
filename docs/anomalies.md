@@ -252,3 +252,12 @@
 - **Traitement retenu** : dans `prix_median_par_commune()`, les 16 stations du département 75 sont rattachées à `"Paris"` (département mono-commune). Les 105 autres stations (hors 75) sont exclues du classement par commune, mais restent conservées dans la table jointe.
 - **Impact sur l'analyse** : 105 stations retirées de QA-1.2 ; certaines communes hors 75 peuvent passer sous le seuil D-08 de 5 stations. Aucun impact sur QA-1.1 (H-2) ni sur QA-1.3.
 - **Détectée par / date** : Hafsa, 2026-11-20 · #42
+
+### ANO-17 · Semaines à cheval sur deux années comptées dans l'année du dimanche
+- **Colonne(s) concernée(s)** : `semaine` (issue de `date_releve` par `prix_hebdo_par_station()`)
+- **Description** : `resample("W")` date chaque semaine de son dimanche. La semaine du 27/12/2021 au 02/01/2022 est rattachée à 2022, celle du 26/12/2022 au 01/01/2023 à 2023. Une station qui n'a publié que fin décembre est comptée dans l'année suivante, où elle n'a aucun relevé.
+- **Ampleur** : 41 stations comptées en 2022 sans relevé en 2022 (semaine du 02/01/2022) ; 32 en 2023 (semaine du 01/01/2023). Somme des stations de `dispersion_par_departement()` : 879 en 2022 et 863 en 2023, contre 840 et 831 stations ayant des relevés. Aucune station n'est rattachée à deux départements.
+- **Cause probable** : choix de la grille hebdomadaire (semaine du lundi au dimanche, datée du dimanche), pas une erreur de la source.
+- **Traitement retenu** : signalé, non corrigé. Les effectifs par année cités dans l'analyse sont ceux des relevés (`date_releve`), pas ceux de la grille hebdomadaire.
+- **Impact sur l'analyse** : faible sur les médianes (une semaine sur 52, et une station ne pèse qu'une voix), mais les effectifs par année et par département de QA-1.3 et de H-2 sont surestimés. Une station présente une seule semaine dans l'année a une « médiane annuelle » qui repose sur ce seul prix.
+- **Détectée par / date** : Noé, 2026-11-30 · #44
