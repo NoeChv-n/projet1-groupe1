@@ -176,3 +176,10 @@
 - **Justification** : un événement en milieu de semaine n'agit qu'en partie sur cette semaine ; formulation descriptive, sans lien causal (QA-4.3).
 - **Alternatives écartées** : événement dans la seule semaine t (rate l'effet de la semaine suivante).
 - **Statut** : Proposée, à valider en équipe
+
+## D-23 · Figures de l'analyse versionnées dans `figures/`
+- **Date** : 2026-11-30
+- **Décision** : les graphiques produits par `03_analyse` sont enregistrés avec `savefig` dans `figures/` à la racine du dépôt, en PNG (150 dpi), et ce dossier est versionné. Nom de fichier : identifiant de l'hypothèse ou de la sous-question, puis l'indicateur (ex. `h4_ecart_mensuel.png`).
+- **Justification** : les figures servent au support de soutenance (L4) et à la lecture du dépôt sans exécuter le notebook, dont les sorties sont effacées avant commit (QC-05). Elles sont légères (quelques centaines de Ko) et entièrement régénérées par Restart + Run All, donc le dépôt reste reproductible. Contrairement à `data/`, elles ne contiennent aucune donnée brute.
+- **Alternatives écartées** : `figures/` dans `.gitignore` (le support L4 dépendrait d'une exécution locale) ; figures dans `docs/` (mélange documents de pilotage et sorties de l'analyse).
+- **Statut** : Proposée (Noé), à valider en équipe
