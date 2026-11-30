@@ -244,11 +244,11 @@
 - **Impact sur l'analyse** : 1 station retirée de H-1 et de QA-3 ; impact négligeable sur les médianes hebdomadaires.
 - **Détectée par / date** : Thikana, 2026-11-19 · #41
 
-## ANO-16 · Communes (`ville`) manquantes dans la table jointe (Hafsa)
+## ANO-16 · Communes (`ville`) manquantes dans la table jointe
 - **Colonne(s)** : `ville`
-- **Description** : détectée par Hafsa — 121 stations sur 908 (≈ 13,3 %) ont une valeur de commune (`ville`) manquante dans la table jointe. Parmi elles, 75 stations sont rattachées à `"Paris"`, et les autres sont exclues du classement par commune.
-- **Ampleur** : 121 stations sur 908 (≈ 13,3 %), dont 75 rattachées à `"Paris"`.
-- **Cause probable** : à préciser selon la table jointe / documentation du producteur.
-- **Traitement retenu** : rattachement à `"Paris"` pour les 75 stations concernées ; exclusion des autres stations manquantes du classement par commune.
-- **Impact sur l'analyse** : concerne le classement par commune (≈ 13,3 % des stations au total, avec `"Paris"` complété par 75 stations).
-- **Détectée par / date** : Hafsa, 2026-11
+- **Description** : 121 stations présentes dans `historique_joint_idf.parquet` n'ont pas de commune renseignée (`NaN`). Répartition par département : 75 → 16, 77 → 20, 78 → 16, 91 → 18, 92 → 16, 93 → 16, 94 → 7, 95 → 12.
+- **Ampleur** : 121 stations sur 908 (≈ 13,3 %).
+- **Cause probable** : stations présentes dans l'historique mais absentes du flux actuel (en lien avec ANO-13) ou métadonnées incomplètes lors de la jointure.
+- **Traitement retenu** : dans `prix_median_par_commune()`, les 16 stations du département 75 sont rattachées à `"Paris"` (département mono-commune). Les 105 autres stations (hors 75) sont exclues du classement par commune, mais restent conservées dans la table jointe.
+- **Impact sur l'analyse** : 105 stations retirées de QA-1.2 ; certaines communes hors 75 peuvent passer sous le seuil D-08 de 5 stations. Aucun impact sur QA-1.1 (H-2) ni sur QA-1.3.
+- **Détectée par / date** : Hafsa, 2026-11-20 · #42
