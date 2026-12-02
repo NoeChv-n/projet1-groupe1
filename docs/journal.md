@@ -33,6 +33,13 @@ _Les plus récentes en haut. Format produit par le LLM avec le mot « clôture �
 > **Ce qu'il ne remplace pas** : les décisions vont dans `decisions.md`, les anomalies dans `anomalies.md`, les questions au commanditaire dans `questions.md`. Ici on **renvoie** vers ces fichiers, on ne recopie pas.
 > **Règles** : l'entrée de journal est commitée dans la même PR que le travail qu'elle décrit. En cas de conflit sur ce fichier, on garde les deux blocs.
 
+### 2026-12-02 · Noé · Chef de projet · Issue #44
+- **Fait** : deuxième relecture de la PR #55 appliquée dans `03_analyse` : justification de la médiane corrigée (EF-03 : poids égal des stations rattaché à la grille, moyenne utilisée à deux endroits) ; nuances ajoutées sur QA-2 (synthèse), QA-3.2 (baisse dès le T1 2022), H-2 (écart du 92) et H-3 (variation du 16/11 comparée aux variations ordinaires sur deux semaines) ; seuil de 26 semaines renvoyé à D-24 ; ruff vérifié sans erreur (pas d'E402)
+- **Décisions** : D-24 (test de sensibilité de la dispersion, 26 semaines, proposée) → déjà dans decisions.md, à valider en équipe
+- **Anomalies** : aucune nouvelle
+- **Bloquant / question** : verdict de H-3 toujours à revoir par Samuel ; D-20, D-23 et D-24 à valider en équipe (#47)
+- **Prochaine étape** : mettre à jour la description de la PR #55 et redemander la relecture
+
 ### 2026-12-01 · Noé · Chef de projet · Issue #44
 - **Fait** : retours de relecture de la PR #55 appliqués dans `03_analyse` : effectifs par année et par département recalculés depuis les relevés (QA-1.1, QA-1.3, figure H-2) ; 5 + 5 communes et nombre de communes exclues (D-08) ; P10/P90 comparés à la médiane et contrôle d'artefact sur la dispersion du 75 en 2022 (QA-1.3) ; stations d'autoroute par trimestre (QA-3.2) ; formulations de QA-2.1, QA-2.2, QA-4.1 à QA-4.3 et titres de H-3 et H-4 corrigés ; justification de la médiane (EF-03) et synthèse statistique rédigée (L2) ; date de mise à jour des données sous les 4 figures ; imports regroupés, tables non modifiées en place, boucle de recherche de la racine bornée (aussi dans `02_jointure`)
 - **Décisions** : aucune
