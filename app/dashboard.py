@@ -3,6 +3,8 @@ from pathlib import Path
 
 import pandas as pd
 import streamlit as st
+import matplotlib.pyplot as plt
+import seaborn as sns
 
 RACINE = Path(__file__).resolve().parent.parent
 # Streamlit ne connaît que le dossier app/ : on ajoute la racine du dépôt pour trouver src/
@@ -14,6 +16,7 @@ from src.indicators import (  # noqa: E402
     prix_hebdo_par_station,
     prix_median_hebdo,
     prix_median_par_commune,
+    prix_median_par_departement,
 )
 
 CHEMIN_PARQUET = RACINE / "data" / "processed" / "historique_joint_idf.parquet"
@@ -190,6 +193,46 @@ col4.metric(
     texte_2022,
     help="Dernière semaine de 2022 moins première, en cts/L. Coïncide avec les dates de la remise, sans prouver un lien.",
 )
+
+# --- Graphiques (TB-03, TB-04) ---
+SOURCE = "Source : ministère de l'Économie, prix des carburants, Licence Ouverte Etalab 2.0."
+couleur = sns.color_palette("viridis", 3)[1]
+
+# Vue d'évolution : prix médian hebdomadaire de la sélection
+evolution = prix_median_hebdo(prix_filtre).sort_values("semaine")
+premier = evolution["prix_median"].iloc[0]
+dernier = evolution["prix_median"].iloc[-1]
+fig, ax = plt.subplots(figsize=(10, 4))
+sns.lineplot(data=evolution, x="semaine", y="prix_median", color=couleur, ax=ax)
+ax.set_title(
+    f"Le prix médian du gazole passe de {premier:.2f} à {dernier:.2f} €/L sur la période"
+)
+ax.set_xlabel("Semaine")
+ax.set_ylabel("Prix médian (€/L)")
+st.pyplot(fig)
+plt.close(fig)
+st.caption(SOURCE)
+
+# Vue de comparaison : prix médian par département
+par_departement = prix_median_par_departement(prix_filtre).sort_values("prix_median")
+if len(par_departement) > 1:
+    plus_cher = par_departement.iloc[-1]
+    titre = (
+        f"Le {plus_cher['departement']} est le département le plus cher, "
+        f"{plus_cher['ecart_cts']:.1f} cts/L au-dessus du moins cher"
+    )
+else:
+    titre = f"Prix médian du gazole dans le département {par_departement.iloc[0]['departement']}"
+fig, ax = plt.subplots(figsize=(10, 4))
+sns.barplot(data=par_departement, x="departement", y="prix_median", color=couleur, ax=ax)
+ax.bar_label(ax.containers[0], fmt="%.3f")
+ax.set_title(titre)
+ax.set_xlabel("Département")
+ax.set_ylabel("Prix médian (€/L)")
+st.pyplot(fig)
+plt.close(fig)
+st.caption(SOURCE)
+
 # --- Limites des données (TB-05) ---
 st.warning(
     "**Limites à connaître avant de lire les chiffres**\n\n"
