@@ -1,16 +1,16 @@
 import sys
 from pathlib import Path
 
-import pandas as pd
-import streamlit as st
 import matplotlib.pyplot as plt
+import pandas as pd
 import seaborn as sns
+import streamlit as st
 
 RACINE = Path(__file__).resolve().parent.parent
 # Streamlit ne connaît que le dossier app/ : on ajoute la racine du dépôt pour trouver src/
 sys.path.insert(0, str(RACINE))
 
-from src.indicators import (  # noqa: E402
+from src.indicators import (
     ecart_autoroute_hebdo,
     ecart_mensuel_a_l_annee,
     prix_hebdo_par_station,
@@ -91,7 +91,7 @@ def kpi_mois_avantageux(debut, fin, departements):
 
     ecarts = ecart_mensuel_a_l_annee(historique)
     debut_mois = pd.to_datetime(
-        dict(year=ecarts["annee"], month=ecarts["mois"], day=1)
+        {"year": ecarts["annee"], "month": ecarts["mois"], "day": 1}
     )
     fin_mois = debut_mois + pd.offsets.MonthEnd(0)
     ecarts = ecarts.loc[(debut_mois <= fin) & (fin_mois >= debut)]
