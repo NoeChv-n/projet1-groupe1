@@ -33,12 +33,40 @@ _Les plus récentes en haut. Format produit par le LLM avec le mot « clôture �
 > **Ce qu'il ne remplace pas** : les décisions vont dans `decisions.md`, les anomalies dans `anomalies.md`, les questions au commanditaire dans `questions.md`. Ici on **renvoie** vers ces fichiers, on ne recopie pas.
 > **Règles** : l'entrée de journal est commitée dans la même PR que le travail qu'elle décrit. En cas de conflit sur ce fichier, on garde les deux blocs.
 
+### 2026-12-02 · Noé · Chef de projet · Issue #44
+- **Fait** : deuxième relecture de la PR #55 appliquée dans `03_analyse` : justification de la médiane corrigée (EF-03 : poids égal des stations rattaché à la grille, moyenne utilisée à deux endroits) ; nuances ajoutées sur QA-2 (synthèse), QA-3.2 (baisse dès le T1 2022), H-2 (écart du 92) et H-3 (variation du 16/11 comparée aux variations ordinaires sur deux semaines) ; seuil de 26 semaines renvoyé à D-24 ; ruff vérifié sans erreur (pas d'E402)
+- **Décisions** : D-24 (test de sensibilité de la dispersion, 26 semaines, proposée) → déjà dans decisions.md, à valider en équipe
+- **Anomalies** : aucune nouvelle
+- **Bloquant / question** : verdict de H-3 toujours à revoir par Samuel ; D-20, D-23 et D-24 à valider en équipe (#47)
+- **Prochaine étape** : mettre à jour la description de la PR #55 et redemander la relecture
+
+### 2026-12-01 · Noé · Chef de projet · Issue #44
+- **Fait** : retours de relecture de la PR #55 appliqués dans `03_analyse` : effectifs par année et par département recalculés depuis les relevés (QA-1.1, QA-1.3, figure H-2) ; 5 + 5 communes et nombre de communes exclues (D-08) ; P10/P90 comparés à la médiane et contrôle d'artefact sur la dispersion du 75 en 2022 (QA-1.3) ; stations d'autoroute par trimestre (QA-3.2) ; formulations de QA-2.1, QA-2.2, QA-4.1 à QA-4.3 et titres de H-3 et H-4 corrigés ; justification de la médiane (EF-03) et synthèse statistique rédigée (L2) ; date de mise à jour des données sous les 4 figures ; imports regroupés, tables non modifiées en place, boucle de recherche de la racine bornée (aussi dans `02_jointure`)
+- **Décisions** : aucune
+- **Anomalies** : ANO-17 complétée (bilan des stations dans les deux sens : 840 + 41 − 2 = 879 ; effet sur la dispersion du 75 en 2022)
+- **Bloquant / question** : verdict de H-3 à revoir par Samuel au regard du critère écrit dans `questions.md` ; date de mise à jour du producteur (18/04/2024, en-tête HTTP des fichiers annuels) à reporter dans le README
+- **Prochaine étape** : mettre à jour la description de la PR #55 et redemander la relecture
+
+### 2026-11-30 · Noé · Chef de projet · Issue #44
+- **Fait** : notebook `03_analyse` créé avec la synthèse EF-02/EF-04, les 12 réponses rédigées de QA-1 à QA-4 et un graphique par hypothèse (H-1 à H-4) dans `figures/` ; H-1, H-2 et H-3 reproduites à l'identique ; QA-2.3 jugée non concluante (écarts entre jours de ±0,3 ct/L) et reportée dans `questions.md`
+- **Décisions** : D-23 (figures versionnées dans `figures/`, proposée) → déjà dans decisions.md, à valider en équipe avec D-20
+- **Anomalies** : ANO-17 créée puis complétée (semaines à cheval sur deux années : effectifs par année, T4 2023, minimum de 2022) ; écart de traçabilité de H-4 signalé dans `questions.md`
+- **Bloquant / question** : correction d'ANO-17 et harmonisation des effectifs 2022 (`nunique` / `count`) demandées à Thikana et Hafsa en commentaire sur #44
+- **Prochaine étape** : pousser `feat/44-notebook-analyse` et ouvrir la PR `Closes #44` avec un relecteur nommé
+
 ### 2026-11-21 · Samuel · Responsable dépôt · Issue #43
 - **Fait** : trois fonctions dans `src/indicators.py` (`evenements_remise_2022`, `variation_autour_evenements`, `variations_hebdo_extremes`) ; tableau des événements sourcés de la remise 2022 et statut de H-3 (Nuancée) dans `questions.md` ; fiches ANO-08 et ANO-09
 - **Décisions** : D-21 (seuil « peu de stations ») et D-22 (règle de coïncidence) → déjà dans decisions.md
 - **Anomalies** : ANO-08 (rupture de série due à la remise 2022) et ANO-09 (semaines de bord à effectif réduit) créées
 - **Bloquant / question** : PR en attente de relecture et d'approbation (D-03)
 - **Prochaine étape** : faire relire la PR par le responsable dépôt, puis fusionner une fois approuvée et la CI verte
+
+### 2026-11-19 · Thikana · Responsable données · Issue #41
+- **Fait** : `ecart_autoroute_hebdo()`, `ecart_autoroute_par_periode()` et `ecart_autoroute_par_departement()` écrites dans `src/indicators.py` (avec `exclure_stations_n()`) ; H-1 confirmée : écart A moins R positif sur 153 semaines sur 157 (97,5 %), médiane +8,8 cts/L ; statut de H-1 mis à jour dans `questions.md`
+- **Décisions** : D-19 seuil de 5 stations A par département pour interpréter l'écart → déjà dans decisions.md, à valider en équipe
+- **Anomalies** : ANO-15 créée (station 95320005 : implantation N, puis A, puis R selon l'année ; complète ANO-14)
+- **Bloquant / question** : écart plus faible aux T3 et T4 2022, à relier aux remises dans H-3 (dates à sourcer) ; coquille « dansles » dans l'énoncé de H-1, à voir avec Noé ; D-09, D-13, D-18 et D-19 à valider (#47)
+- **Prochaine étape** : ouvrir la PR `Closes #41`, relue par le responsable dépôt
 
 ### 2026-11-19 · Noé · Chef de projet · Issue #47
 - **Fait** : tableau des rôles S47 mis à jour (#41 à #47) ; D-03, D-12 (`03_analyse` attribué à Noé) et D-18 passées « Validée » ; ANO-06 : « Cause probable » sourcée (ancienne FAQ ×1 000, rupture 2022 constatée par un dépôt tiers, ordre de grandeur SDES) ; ruff OK sur `main`
@@ -187,9 +215,3 @@ _Les plus récentes en haut. Format produit par le LLM avec le mot « clôture �
 - **Prochaine étape** : pousser la branche et ouvrir la PR (Closes #22) avec un relecteur nommé
 
 
-### 2026-11-19 · Thikana · Responsable données · Issue #41
-- **Fait** : `ecart_autoroute_hebdo()`, `ecart_autoroute_par_periode()` et `ecart_autoroute_par_departement()` écrites dans `src/indicators.py` (avec `exclure_stations_n()`) ; H-1 confirmée : écart A moins R positif sur 153 semaines sur 157 (97,5 %), médiane +8,8 cts/L ; statut de H-1 mis à jour dans `questions.md`
-- **Décisions** : D-19 seuil de 5 stations A par département pour interpréter l'écart → déjà dans decisions.md, à valider en équipe
-- **Anomalies** : ANO-15 créée (station 95320005 : implantation N, puis A, puis R selon l'année ; complète ANO-14)
-- **Bloquant / question** : écart plus faible aux T3 et T4 2022, à relier aux remises dans H-3 (dates à sourcer) ; coquille « dansles » dans l'énoncé de H-1, à voir avec Noé ; D-09, D-13, D-18 et D-19 à valider (#47)
-- **Prochaine étape** : ouvrir la PR `Closes #41`, relue par le responsable dépôt

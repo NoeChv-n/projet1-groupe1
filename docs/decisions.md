@@ -176,3 +176,18 @@
 - **Justification** : un événement en milieu de semaine n'agit qu'en partie sur cette semaine ; formulation descriptive, sans lien causal (QA-4.3).
 - **Alternatives écartées** : événement dans la seule semaine t (rate l'effet de la semaine suivante).
 - **Statut** : Proposée, à valider en équipe
+
+## D-23 · Figures de l'analyse versionnées dans `figures/`
+- **Date** : 2026-11-30
+- **Décision** : les graphiques produits par `03_analyse` sont enregistrés avec `savefig` dans `figures/` à la racine du dépôt, en PNG (150 dpi), et ce dossier est versionné. Nom de fichier : identifiant de l'hypothèse ou de la sous-question, puis l'indicateur (ex. `h4_ecart_mensuel.png`).
+- **Justification** : les figures servent au support de soutenance (L4) et à la lecture du dépôt sans exécuter le notebook, dont les sorties sont effacées avant commit (QC-05). Elles sont légères (quelques centaines de Ko) et entièrement régénérées par Restart + Run All, donc le dépôt reste reproductible. Contrairement à `data/`, elles ne contiennent aucune donnée brute.
+- **Alternatives écartées** : `figures/` dans `.gitignore` (le support L4 dépendrait d'une exécution locale) ; figures dans `docs/` (mélange documents de pilotage et sorties de l'analyse).
+- **Statut** : Proposée (Noé), à valider en équipe
+
+## D-24 · Test de sensibilité de la dispersion : stations présentes au moins 26 semaines (QA-1.3)
+- **Date** : 2026-12-02
+- **Décision** : la dispersion par département et par année (QA-1.3) est recalculée, à titre de contrôle, sur les seules stations qui ont un prix au moins 26 semaines dans l'année (une demi-année). Les chiffres principaux restent ceux calculés sur toutes les stations ; le contrôle sert uniquement à repérer un écart interquartile gonflé par des stations peu présentes.
+- **Justification** : une station présente une ou deux semaines dans l'année a une « médiane annuelle » qui ne reflète que ces semaines (ANO-17). En 2022, année de fortes variations de prix, 8 stations du 75 sont dans ce cas : l'écart interquartile du 75 passe de 18,4 à 7,7 cts/L avec le seuil. Le seuil a été choisi après avoir constaté cette anomalie, ce qui en fait un test de sensibilité et non un filtre de l'analyse.
+- **Alternatives écartées** : retirer ces stations de l'analyse principale (critère fixé après examen des résultats) ; seuil de 52 semaines (exclurait les stations ouvertes ou fermées en cours d'année, qui sont réelles).
+- **Statut** : Proposée (Noé), à valider en équipe
+
