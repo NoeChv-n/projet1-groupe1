@@ -51,8 +51,25 @@ Toutes les commandes suivantes se lancent depuis la racine du dépôt, avec le `
 Dans VS Code, choisir le noyau des notebooks : Select Kernel > Python Environments > .venv
 
 ## Reproduire l'analyse
-1. Télécharger les données : `python src/download.py` (à confirmer)
+1. Télécharger les données : `python src/download.py` 
 2. Exécuter `notebooks/01_exploration_historique.ipynb`
+Ordre d'exécution (D-12). Chaque notebook : Restart + Run All.
+
+| Étape | Commande / notebook | Fichier produit |
+|---|---|---|
+| 1 | `python src/download.py` | `data/raw/historique_2021.zip` à `2023.zip`, `data/raw/flux_v2.csv` |
+| 2 | `notebooks/02_nettoyage_historique.ipynb` | `data/processed/historique_gazole_idf.parquet` |
+| 3 | `notebooks/02_nettoyage_stations.ipynb` | `data/processed/stations_idf.parquet` |
+| 4 | `notebooks/02_jointure.ipynb` | `data/processed/historique_joint_idf.parquet` |
+| 5 | `notebooks/03_analyse.ipynb` | 4 graphiques dans `figures/` |
+| 6 | `streamlit run app/dashboard.py` | tableau de bord dans le navigateur |
+
+Les notebooks `01_*` (exploration) sont facultatifs : ils ne produisent aucun fichier utilisé ensuite.
+
+### Écarts par rapport à l'annexe B du CDC
+- `notebooks/` : plusieurs notebooks au lieu d'un seul `01_exploration.ipynb`, un propriétaire par fichier (D-12).
+- `figures/` : graphiques des hypothèses H-1 à H-4, produits par `03_analyse` et versionnés (D-23).
+
 3. Lancer le tableau de bord : `streamlit run app/dashboard.py`
 
 ## Résultats principaux
