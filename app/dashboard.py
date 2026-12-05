@@ -12,30 +12,17 @@ sys.path.insert(0, str(RACINE))
 
 from src.indicators import (
     ecart_autoroute_hebdo,
-    ecart_mensuel_a_l_annee,
+    evenements_remise_2022,
     prix_hebdo_par_station,
     prix_median_hebdo,
     prix_median_par_commune,
     prix_median_par_departement,
+    variations_hebdo_extremes,
 )
 
 CHEMIN_PARQUET = RACINE / "data" / "processed" / "historique_joint_idf.parquet"
 COLONNES = ["id_station", "departement", "implantation", "date_releve", "prix_gazole"]
 DATE_TELECHARGEMENT = "28/10/2026"
-MOIS = [
-    "janvier",
-    "février",
-    "mars",
-    "avril",
-    "mai",
-    "juin",
-    "juillet",
-    "août",
-    "septembre",
-    "octobre",
-    "novembre",
-    "décembre",
-]
 
 st.set_page_config(page_title="Prix du gazole en Île-de-France", layout="wide")
 
@@ -56,7 +43,7 @@ def charger_prix_hebdo() -> pd.DataFrame:
 
 @st.cache_data
 def filtrer_historique(debut, fin, departements):
-    historique = pd.read_parquet(CHEMIN_PARQUET, columns=[*COLONNES, "ville"])
+    historique = pd.read_parquet(CHEMIN_PARQUET, columns=COLONNES + ["ville"])
     dates = pd.to_datetime(historique["date_releve"])
     debut = pd.to_datetime(debut)
     fin_exclue = pd.to_datetime(fin) + pd.Timedelta(days=1)
@@ -68,40 +55,16 @@ def filtrer_historique(debut, fin, departements):
 
 
 @st.cache_data
-def kpi_ville_la_plus_chere(debut, fin, departements):
+def kpi_commune_la_moins_chere(debut, fin, departements):
     communes = prix_median_par_commune(filtrer_historique(debut, fin, departements))
     if communes.empty:
         return None
-    # Le tableau est trié par prix croissant : la dernière ligne est la plus chère
-    return communes.iloc[-1].to_dict()
-
-
-@st.cache_data
-def kpi_mois_avantageux(debut, fin, departements):
-    debut = pd.to_datetime(debut)
-    fin = pd.to_datetime(fin)
-    # L'écart mensuel est calculé par rapport à la médiane de l'année entière.
-    historique = filtrer_historique(
-        pd.Timestamp(debut.year, 1, 1),
-        pd.Timestamp(fin.year, 12, 31),
-        departements,
-    )
-    if historique.empty:
-        return None
-
-    ecarts = ecart_mensuel_a_l_annee(historique)
-    debut_mois = pd.to_datetime(
-        {"year": ecarts["annee"], "month": ecarts["mois"], "day": 1}
-    )
-    fin_mois = debut_mois + pd.offsets.MonthEnd(0)
-    ecarts = ecarts.loc[(debut_mois <= fin) & (fin_mois >= debut)]
-    if ecarts.empty:
-        return None
-    return ecarts.loc[ecarts["ecart_cts"].idxmin()].to_dict()
+    # Le tableau est trié par prix croissant : la première ligne est la moins chère
+    return communes.iloc[0].to_dict()
 
 
 prix_hebdo = charger_prix_hebdo()
-st.title("Prix du gazole en Île-de-France, 2021 à 2023")
+st.title("Prix du gazole en Île-de-France")
 
 # --- Filtres dans la barre latérale (TB-02) ---
 st.sidebar.header("Filtres")
@@ -132,70 +95,88 @@ prix_filtre = prix_hebdo[
     & (prix_hebdo["semaine"] <= fin)
     & (prix_hebdo["departement"].astype(str).isin(departements_choisis))
 ]
-st.caption(f"{len(prix_filtre)} lignes (station × semaine) après filtres")
+st.caption(
+    f"Période : du {debut:%d/%m/%Y} au {fin:%d/%m/%Y} · "
+    f"{len(prix_filtre)} lignes (station × semaine) après filtres"
+)
+
 # --- Indicateurs clés (TB-01) ---
 if prix_filtre.empty:
     st.warning("Aucune donnée pour ces filtres.")
     st.stop()
 
 departements_tuple = tuple(departements_choisis)
-ville_chere = kpi_ville_la_plus_chere(debut, fin, departements_tuple)
-mois_avantageux = kpi_mois_avantageux(debut, fin, departements_tuple)
+commune_moins_chere = kpi_commune_la_moins_chere(debut, fin, departements_tuple)
 
 # Sans station A et R dans la sélection, l'écart autoroute n'existe pas
-if {"A", "R"} <= set(prix_filtre["implantation"]):
-    ecart_autoroute = ecart_autoroute_hebdo(prix_filtre)["ecart_cts"].median()
-    texte_autoroute = f"{ecart_autoroute:+.1f} cts/L"
+implantations = prix_filtre["implantation"].unique()
+if "A" in implantations and "R" in implantations:
+    ecart_hebdo = ecart_autoroute_hebdo(prix_filtre)
+    texte_autoroute = f"{ecart_hebdo['ecart_cts'].median():+.1f} cts/L"
+    euros_100l = ecart_hebdo["ecart_euros_100l"].median()
+    aide_autoroute = (
+        "Médiane de l'écart autoroute moins route (stations N exclues, ANO-14). "
+        f"Soit {euros_100l:+.1f} € pour 100 L de gazole (D-09)."
+    )
 else:
     texte_autoroute = "—"
+    aide_autoroute = "Il faut des stations autoroute et route dans la sélection."
 
-prix_2022 = prix_hebdo[
-    (prix_hebdo["semaine"].dt.year == 2022)
-    & prix_hebdo["departement"].astype(str).isin(departements_choisis)
-]
-if prix_2022.empty:
-    texte_2022 = "—"
+# Semaine de plus forte hausse du prix médian dans la période choisie (QA-4.2)
+mediane = prix_median_hebdo(prix_filtre).sort_values("semaine")
+extremes = variations_hebdo_extremes(mediane, evenements_remise_2022(), nb_extremes=1)
+if extremes.empty:
+    texte_hausse = "—"
+    detail_hausse = None
+    aide_hausse = "Il faut au moins deux semaines pour calculer une variation."
 else:
-    mediane_2022 = prix_median_hebdo(prix_2022).sort_values("semaine")
-    variation_2022 = (
-        mediane_2022["prix_median"].iloc[-1] - mediane_2022["prix_median"].iloc[0]
-    ) * 100
-    texte_2022 = f"{variation_2022:+.1f} cts/L"
+    # Les hausses viennent avant les baisses : la première ligne est la plus forte hausse
+    hausse = extremes.iloc[0]
+    texte_hausse = f"{hausse['variation_cts']:+.1f} cts/L"
+    detail_hausse = f"semaine finissant le {hausse['semaine']:%d/%m/%Y}"
+    aide_hausse = "Plus forte hausse du prix médian d'une semaine à l'autre."
+    if hausse["evenement_coincident"]:
+        aide_hausse += f" Coïncide avec : {hausse['evenement_coincident']} (sans prouver un lien)."
+    if hausse["peu_de_stations"]:
+        aide_hausse += " Semaine avec peu de stations : à lire avec prudence."
 
-col1, col2, col3, col4 = st.columns(4)
-if ville_chere is None:
-    col1.metric("Ville la plus chère", "—")
+col1, col2, col3 = st.columns([1.5, 1, 1])
+if commune_moins_chere is None:
+    col1.metric("Commune la moins chère", "—")
 else:
     col1.metric(
-        "Ville la plus chère",
-        ville_chere["ville"],
-        f"{ville_chere['ecart_med_reg_cts']:+.1f} cts/L vs médiane régionale",
+        "Commune la moins chère",
+        commune_moins_chere["ville"],
+        f"{commune_moins_chere['ecart_med_reg_cts']:+.1f} cts/L vs médiane régionale",
         delta_color="off",
-        help="Communes avec au moins 5 stations (D-08). Prix médian de la commune.",
+        help=(
+            f"Commune : {commune_moins_chere['ville']} "
+            f"({commune_moins_chere['departement']}). Prix médian sur "
+            f"{commune_moins_chere['nb_stations']} stations. "
+            "Seules les communes d'au moins 5 stations sont classées (D-08)."
+        ),
     )
-if mois_avantageux is None:
-    col2.metric("Mois le plus avantageux", "—")
-else:
-    col2.metric(
-        "Mois le plus avantageux",
-        MOIS[int(mois_avantageux["mois"]) - 1],
-        f"{mois_avantageux['ecart_cts']:+.1f} cts/L vs médiane de l'année",
-        delta_color="off",
-        help="Mois dont le prix médian est le plus bas par rapport à celui de son année.",
-    )
+col2.metric("Surcoût autoroute", texte_autoroute, help=aide_autoroute)
 col3.metric(
-    "Surcoût autoroute",
-    texte_autoroute,
-    help="Médiane de l'écart autoroute moins route, en cts/L (stations N exclues, ANO-14).",
+    "Plus forte hausse hebdomadaire",
+    texte_hausse,
+    detail_hausse,
+    delta_color="off",
+    help=aide_hausse,
 )
-col4.metric(
-    "Variation du prix en 2022",
-    texte_2022,
-    help="Dernière semaine de 2022 moins première, en cts/L. Coïncide avec les dates de la remise, sans prouver un lien.",
+
+st.info(
+    "Seuls avril (sous la médiane de l'année les trois années) et octobre "
+    "(au-dessus les trois années) gardent le même sens. Trois années ne suffisent "
+    "pas pour y voir une saisonnalité (QA-2.2)."
 )
 
 # --- Graphiques (TB-03, TB-04) ---
-SOURCE = "Source : ministère de l'Économie, prix des carburants, Licence Ouverte Etalab 2.0."
+SOURCE = (
+    "Source : ministère de l'Économie, prix des carburants, Licence Ouverte Etalab 2.0. "
+    "Historique annuel mis à jour par le producteur le 18/04/2024. "
+    f"Données téléchargées le {DATE_TELECHARGEMENT}."
+)
 couleur = sns.color_palette("viridis", 3)[1]
 
 # Vue d'évolution : prix médian hebdomadaire de la sélection
@@ -232,6 +213,14 @@ ax.set_ylabel("Prix médian (€/L)")
 st.pyplot(fig)
 plt.close(fig)
 st.caption(SOURCE)
+
+# --- Export des données filtrées (TB-08) ---
+st.download_button(
+    "Télécharger les données filtrées (CSV)",
+    data=prix_filtre.to_csv(index=False).encode("utf-8"),
+    file_name="prix_gazole_idf_filtre.csv",
+    mime="text/csv",
+)
 
 # --- Limites des données (TB-05) ---
 st.warning(
