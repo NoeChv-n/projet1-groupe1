@@ -30,7 +30,7 @@ Toute modification ultérieure des questions est soumise par écrit au commandit
   - https://donnees.roulez-eco.fr/opendata/annee/2021 (idem 2022, 2023)
   - https://www.data.gouv.fr/api/1/datasets/r/edd67f5b-46d0-4663-9de9-e5db1c880160
 - **Date de téléchargement** : 2026-10-28
-- **Dernière mise à jour des données (producteur)** : à compléter (issue #6)
+- **Dernière mise à jour des données (producteur)** : - **Dernière mise à jour des données (producteur)** : 18/04/2024 (en-tête HTTP des fichiers annuels 2021 à 2023)
 - **Périmètre retenu** : Île-de-France, 2021 à 2023, gazole, validé par le commanditaire le 28/10/2026 (D-06, D-07, Q-06)
 
 ## Installation
