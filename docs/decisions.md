@@ -191,3 +191,10 @@
 - **Alternatives écartées** : retirer ces stations de l'analyse principale (critère fixé après examen des résultats) ; seuil de 52 semaines (exclurait les stations ouvertes ou fermées en cours d'année, qui sont réelles).
 - **Statut** : Proposée (Noé), à valider en équipe
 
+## D-25 · Pose tardive du tag v0.3
+- **Date** : 2026-12-05
+- **Décision** : `v0.3` est posé le 05/12 sur le merge de la PR #55 (`48390a7`), le premier état de `main` qui contient `03_analyse` exécutable de bout en bout. Le tableau de bord bêta (#45, non fusionné) n'y figure pas : sur ce commit, `app/dashboard.py` se lance mais n'affiche qu'un titre.
+- **Justification** : GIT-06 impose un tag par jalon. Attendre la fusion de #45 aurait repoussé `v0.3` après J4. On suit la même règle que D-14 : taguer le premier état de `main` qui contient les livrables du jalon, sans réécrire l'historique.
+- **Alternatives écartées** : attendre #45 (tag J3 posé après J4) ; ne pas poser `v0.3` (exigence non remplie).
+- **Statut** : Proposée (Noé), à valider en équipe
+
