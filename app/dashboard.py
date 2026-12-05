@@ -140,7 +140,7 @@ else:
     if hausse["peu_de_stations"]:
         aide_hausse += " Semaine avec peu de stations : à lire avec prudence."
 
-col1, col2, col3 = st.columns([1.5, 1, 1])
+col1, col2, col3 = st.columns([2, 1, 1])
 if commune_moins_chere is None:
     col1.metric("Commune la moins chère", "—")
 else:
@@ -150,8 +150,7 @@ else:
         f"{commune_moins_chere['ecart_med_reg_cts']:+.1f} cts/L vs médiane régionale",
         delta_color="off",
         help=(
-            f"Commune : {commune_moins_chere['ville']} "
-            f"({commune_moins_chere['departement']}). Prix médian sur "
+            f"{commune_moins_chere['ville']} : prix médian sur "
             f"{commune_moins_chere['nb_stations']} stations. "
             "Seules les communes d'au moins 5 stations sont classées (D-08)."
         ),
@@ -166,16 +165,17 @@ col3.metric(
 )
 
 st.info(
-    "Seuls avril (sous la médiane de l'année les trois années) et octobre "
-    "(au-dessus les trois années) gardent le même sens. Trois années ne suffisent "
-    "pas pour y voir une saisonnalité (QA-2.2)."
+    "Sur 2021-2023, aucun mois ni jour de la semaine ne se détache de façon fiable : "
+    "seuls avril (toujours sous la médiane de l'année) et octobre (toujours au-dessus) "
+    "gardent le même sens, et trois années ne suffisent pas pour parler de saisonnalité. "
+    "Les écarts entre jours de la semaine sont de l'ordre de la précision des prix "
+    "publiés (H-4, QA-2.2, QA-2.3)."
 )
 
 # --- Graphiques (TB-03, TB-04) ---
 SOURCE = (
-    "Source : ministère de l'Économie, prix des carburants, Licence Ouverte Etalab 2.0. "
-    "Historique annuel mis à jour par le producteur le 18/04/2024. "
-    f"Données téléchargées le {DATE_TELECHARGEMENT}."
+    "Source : ministère de l'Économie, prix des carburants (historique annuel mis à jour "
+    f"le 18/04/2024), Licence Ouverte Etalab 2.0. Données téléchargées le {DATE_TELECHARGEMENT}."
 )
 couleur = sns.color_palette("viridis", 3)[1]
 
