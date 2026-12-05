@@ -34,7 +34,21 @@ Toute modification ultérieure des questions est soumise par écrit au commandit
 - **Périmètre retenu** : Île-de-France, 2021 à 2023, gazole, validé par le commanditaire le 28/10/2026 (D-06, D-07, Q-06)
 
 ## Installation
-À compléter une fois `requirements.txt` créé.
+Prérequis : Python 3.11 ou plus, Git.
+
+```
+git clone https://github.com/NoeChv-n/projet1-groupe1.git
+cd projet1-groupe1
+python -m venv .venv
+# Windows
+.venv\Scripts\activate
+# macOS et Linux
+source .venv/bin/activate
+pip install -r requirements.txt
+```
+
+Toutes les commandes suivantes se lancent depuis la racine du dépôt, avec le `.venv` activé.
+Dans VS Code, choisir le noyau des notebooks : Select Kernel > Python Environments > .venv
 
 ## Reproduire l'analyse
 1. Télécharger les données : `python src/download.py` (à confirmer)
