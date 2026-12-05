@@ -109,7 +109,7 @@ departements_tuple = tuple(departements_choisis)
 commune_moins_chere = kpi_commune_la_moins_chere(debut, fin, departements_tuple)
 
 # Sans station A et R dans la sélection, l'écart autoroute n'existe pas
-implantations = prix_filtre["implantation"].unique()
+implantations = list(prix_filtre["implantation"].unique())
 if "A" in implantations and "R" in implantations:
     ecart_hebdo = ecart_autoroute_hebdo(prix_filtre)
     texte_autoroute = f"{ecart_hebdo['ecart_cts'].median():+.1f} cts/L"
