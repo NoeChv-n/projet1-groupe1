@@ -236,6 +236,7 @@ st.warning(
 
 # --- Source des données (TB-04) ---
 st.caption(
-    "Source : ministère de l'Économie, prix des carburants (historique annuel 2021 à 2023 "
-    f"et flux v2), Licence Ouverte Etalab 2.0. Téléchargé le {DATE_TELECHARGEMENT}."
+    "Source : ministère de l'Économie, prix des carburants (historique annuel 2021 à 2023, "
+    "mis à jour le 18/04/2024, et flux v2), Licence Ouverte Etalab 2.0. "
+    f"Téléchargé le {DATE_TELECHARGEMENT}."
 )
