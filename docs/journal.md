@@ -2,26 +2,24 @@
 
 _Mis à jour par le chef de projet au début de chaque semaine école et après chaque point à distance. 15 lignes maximum._
 
-- **Semaine / jalon** : S47 · J3 Construction (16 → 20/11) · tag attendu : `v0.3`
-- **Tags** : `v0.1` et `v0.2` posés le 16/11 en retard (D-14)
-- **Prochaine échéance** : `v0.3` : statistiques consolidées, H-1 à H-3 testées, tableau de bord bêta ; puis PC3 (30/11 → 04/12)
+- **Semaine / jalon** : S50 · J4 Livraison · soutenance le 11/12 au plus tard · tag attendu : `v1.0`
+- **Tags** : `v0.1` et `v0.2` posés le 16/11 en retard (D-14) ; `v0.3` posé le 05/12 sur `48390a7`, sans le tableau de bord bêta (D-25)
+- **Prochaine échéance** : `v1.0` : tableau de bord, README final, recommandations, soutenance (L4) et post-mortem (L5)
 - **Périmètre retenu** : Île-de-France, 2021-2023, gazole (D-06, D-07)
-- **Questions analytiques** : v1 validée par le commanditaire le 28/10 (Q-05) ; hypothèses H-1 à H-3 formulées (#25)
+- **Questions analytiques** : v1 validée par le commanditaire le 28/10 (Q-05) ; H-1 à H-4 testées dans `03_analyse` (#44)
 
 **Rôles cette semaine**
 
-**Rôles cette semaine**
+| Membre             | GitHub          | Rôle (S50)              | Issues                   |
+| ------------------ | --------------- | ----------------------- | ------------------------ |
+| Noé Chauvin        | @NoeChv-n       | Chef de projet (fixe)   | #46, #47, #57, #59 à #61 |
+| Thikana Mageswaran | @Thikana17      | Responsable restitution | #58, #59 à #61           |
+| Samuel Sanvee      | @Samolo007      | Responsable données     | #45, #59 à #61           |
+| Hafsa Aboulfaid    | @aboulfaidhafsa | Responsable dépôt       | #56, #59 à #61           |
 
-| Membre             | GitHub          | Rôle (S47)              | Issues        |
-| ------------------ | --------------- | ----------------------- | ------------- |
-| Noé Chauvin        | @NoeChv-n       | Chef de projet (fixe)   | #44, #46, #47 |
-| Thikana Mageswaran | @Thikana17      | Responsable données     | #41           |
-| Samuel Sanvee      | @Samolo007      | Responsable dépôt       | #43, #45      |
-| Hafsa Aboulfaid    | @aboulfaidhafsa | Responsable restitution | #42           |
-
-**Fait** : flux v2 et historique 2023 explorés (#22, #21) ; premiers indicateurs (#23) ; nettoyage des stations (#27) ; ANO-02/03 et ANO-10 à 14 documentées
-**En cours** : nettoyage de l'historique (#26) ; outil de tableau de bord (#24) ; jointure (#35)
-**Bloquants** : #26 conditionne #35, les tests d'hypothèses et le tableau de bord ; dates de la remise 2022 à sourcer (H-3) ; D-03, D-12, D-13 à valider
+**Fait** : jointure (#35) ; H-1 à H-3 testées (#41, #42, #43) ; `03_analyse` exécutable de bout en bout (#44) ; `v0.3` posé (#46)
+**En cours** : tableau de bord bêta (#45, PR #63) ; chocs de 2022 (#56) ; recommandations (#57) ; README (#58)
+**Bloquants** : J3 partiellement tenu (tableau de bord absent de `v0.3`) ; D-20, D-23, D-24, D-25 à valider (#47)
 
 ---
 
@@ -32,6 +30,13 @@ _Les plus récentes en haut. Format produit par le LLM avec le mot « clôture �
 > **À quoi sert ce fichier** : c'est la mémoire commune de l'équipe et de nos LLM. Chacun le lit en début de session et y ajoute une entrée en fin de session.
 > **Ce qu'il ne remplace pas** : les décisions vont dans `decisions.md`, les anomalies dans `anomalies.md`, les questions au commanditaire dans `questions.md`. Ici on **renvoie** vers ces fichiers, on ne recopie pas.
 > **Règles** : l'entrée de journal est commitée dans la même PR que le travail qu'elle décrit. En cas de conflit sur ce fichier, on garde les deux blocs.
+
+### 2026-12-06 · Noé · Chef de projet · Issue #46
+- **Fait** : tag `v0.3` posé et poussé sur `48390a7` (merge de la PR #55) ; `test.ipynb` supprimé (hors D-12, accord de Samuel) ; niveau de titre d'ANO-17 corrigé ; état actuel du journal passé en S50 / J4
+- **Décisions** : D-25 (pose tardive de `v0.3`, proposée) → déjà dans decisions.md, à valider en équipe
+- **Anomalies** : ANO-17 modifiée (niveau de titre uniquement)
+- **Bloquant / question** : J3 partiellement tenu : le tableau de bord bêta (#45) n'est pas dans `v0.3`
+- **Prochaine étape** : faire approuver la PR #62 par Samuel, puis relire la PR #63 (tableau de bord bêta)
 
 ### 2026-12-02 · Noé · Chef de projet · Issue #44
 - **Fait** : deuxième relecture de la PR #55 appliquée dans `03_analyse` : justification de la médiane corrigée (EF-03 : poids égal des stations rattaché à la grille, moyenne utilisée à deux endroits) ; nuances ajoutées sur QA-2 (synthèse), QA-3.2 (baisse dès le T1 2022), H-2 (écart du 92) et H-3 (variation du 16/11 comparée aux variations ordinaires sur deux semaines) ; seuil de 26 semaines renvoyé à D-24 ; ruff vérifié sans erreur (pas d'E402)
