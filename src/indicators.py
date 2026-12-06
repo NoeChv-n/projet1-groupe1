@@ -585,3 +585,53 @@ def dispersion_par_departement(
             "ecart_p90_p10_cts",
         ]
     ]
+def evenements_chocs_2022() -> pd.DataFrame:
+    """Dates des chocs et événements de marché de 2022 en France (QA-4.3).
+
+    Entrée : aucune. Responsable : Hafsa.
+    Sortie : date_effet, evenement, source.
+    """
+    lignes = [
+        {
+            "date_effet": pd.Timestamp("2022-02-24"),
+            "evenement": "Invasion de l'Ukraine (choc pétrolier international)",
+            "source": "https://www.diplomatie.gouv.fr/",
+        },
+        {
+            "date_effet": pd.NaT,
+            "evenement": (
+                "Remise TotalEnergies sur autoroute (été 2022 — dates exactes "
+                "non précisées dans les sources officielles consultées)"
+            ),
+            "source": "https://www.info.gouv.fr/",
+        },
+        {
+            "date_effet": pd.Timestamp("2022-09-01"),
+            "evenement": "Remise TotalEnergies 20 cts/L dans toutes les stations du groupe",
+            "source": "https://www.info.gouv.fr/",
+        },
+        {
+            "date_effet": pd.Timestamp("2022-10-01"),
+            "evenement": "Grèves des raffineries et pénuries de carburant (octobre 2022)",
+            "source": "https://www.info.gouv.fr/",
+        },
+        {
+            "date_effet": pd.Timestamp("2022-11-16"),
+            "evenement": (
+                "Prolongation de la remise carburant jusqu'au 16/11 et remise "
+                "TotalEnergies à 10 cts/L"
+            ),
+            "source": (
+                "https://www.info.gouv.fr/actualite/"
+                "toutes-les-reponses-a-vos-questions-sur-la-remise-carburant"
+            ),
+        },
+        {
+            "date_effet": pd.Timestamp("2022-12-31"),
+            "evenement": "Fin de la remise TotalEnergies de 10 cts/L",
+            "source": "https://www.info.gouv.fr/",
+        },
+    ]
+    df = pd.DataFrame(lignes)
+    df["date_effet"] = pd.to_datetime(df["date_effet"])
+    return df[["date_effet", "evenement", "source"]]
