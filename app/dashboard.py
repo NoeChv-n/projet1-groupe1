@@ -13,6 +13,7 @@ sys.path.insert(0, str(RACINE))
 from src.indicators import (
     ecart_autoroute_hebdo,
     evenements_remise_2022,
+    exclure_stations_n,
     prix_hebdo_par_station,
     prix_median_hebdo,
     prix_median_par_commune,
@@ -23,6 +24,7 @@ from src.indicators import (
 CHEMIN_PARQUET = RACINE / "data" / "processed" / "historique_joint_idf.parquet"
 COLONNES = ["id_station", "departement", "implantation", "date_releve", "prix_gazole"]
 DATE_TELECHARGEMENT = "28/10/2026"
+SEUIL_STATIONS_A = 5  # D-19 : minimum de stations d'autoroute pour interpréter l'écart
 
 st.set_page_config(page_title="Prix du gazole en Île-de-France", layout="wide")
 
@@ -108,19 +110,29 @@ if prix_filtre.empty:
 departements_tuple = tuple(departements_choisis)
 commune_moins_chere = kpi_commune_la_moins_chere(debut, fin, departements_tuple)
 
-# Sans station A et R dans la sélection, l'écart autoroute n'existe pas
-implantations = list(prix_filtre["implantation"].unique())
-if "A" in implantations and "R" in implantations:
+# Écart autoroute : interprété seulement avec assez de stations d'autoroute (D-19)
+stations_sans_n = exclure_stations_n(prix_filtre)
+nb_stations_a = stations_sans_n.loc[
+    stations_sans_n["implantation"] == "A", "id_station"
+].nunique()
+nb_stations_r = stations_sans_n.loc[
+    stations_sans_n["implantation"] == "R", "id_station"
+].nunique()
+if nb_stations_a >= SEUIL_STATIONS_A and nb_stations_r > 0:
     ecart_hebdo = ecart_autoroute_hebdo(prix_filtre)
     texte_autoroute = f"{ecart_hebdo['ecart_cts'].median():+.1f} cts/L"
     euros_100l = ecart_hebdo["ecart_euros_100l"].median()
     aide_autoroute = (
-        "Médiane de l'écart autoroute moins route (stations N exclues, ANO-14). "
+        f"Médiane de l'écart autoroute moins route, sur {nb_stations_a} stations "
+        "d'autoroute (stations N exclues, ANO-14). "
         f"Soit {euros_100l:+.1f} € pour 100 L de gazole (D-09)."
     )
 else:
     texte_autoroute = "—"
-    aide_autoroute = "Il faut des stations autoroute et route dans la sélection."
+    aide_autoroute = (
+        f"{nb_stations_a} station(s) d'autoroute dans la sélection : "
+        f"il en faut au moins {SEUIL_STATIONS_A} pour interpréter l'écart (D-19)."
+    )
 
 # Semaine de plus forte hausse du prix médian dans la période choisie (QA-4.2)
 mediane = prix_median_hebdo(prix_filtre).sort_values("semaine")
