@@ -79,10 +79,11 @@ Les notebooks `01_*` (exploration) sont facultatifs : ils ne produisent aucun fi
 À compléter au fil de l'analyse.
 
 ## Équipe
+Les rôles tournent chaque semaine (sauf chef de projet) ; l'historique est dans `docs/journal.md`.
 
-| Membre | GitHub | Rôle (S44) |
+| Membre | GitHub | Rôle (S47) |
 |---|---|---|
 | Noé Chauvin | @NoeChv-n | Chef de projet (fixe) |
-| Thikana Mageswaran | @Thikana17 | Responsable dépôt (relectures, tag v0.1) |
-| Samuel Sanvee | @Samolo007 | Responsable restitution |
-| Hafsa Aboulfaid | @aboulfaidhafsa | Responsable données |
+| Thikana Mageswaran | @Thikana17 | Responsable données |
+| Samuel Sanvee | @Samolo007 | Responsable dépôt |
+| Hafsa Aboulfaid | @aboulfaidhafsa | Responsable restitution |
