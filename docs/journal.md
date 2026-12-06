@@ -33,6 +33,13 @@ _Les plus récentes en haut. Format produit par le LLM avec le mot « clôture �
 > **Ce qu'il ne remplace pas** : les décisions vont dans `decisions.md`, les anomalies dans `anomalies.md`, les questions au commanditaire dans `questions.md`. Ici on **renvoie** vers ces fichiers, on ne recopie pas.
 > **Règles** : l'entrée de journal est commitée dans la même PR que le travail qu'elle décrit. En cas de conflit sur ce fichier, on garde les deux blocs.
 
+### 2026-12-06 · Samuel · Responsable dépôt · Issue #45
+- **Fait** : corrections de la revue du 05/12 : retrait de 3 notebooks ajoutés par erreur (git revert), seuil de 5 stations d'autoroute pour le surcoût (D-19), libellé de l'écart de la commune
+- **Décisions** : seuil D-19 appliqué à la sélection entière et non par département → à reporter dans decisions.md si l'équipe valide
+- **Anomalies** : aucune
+- **Bloquant / question** : date de mise à jour du producteur (18/04/2024) à confirmer avec Noé
+- **Prochaine étape** : nouvelle relecture de la PR, puis fusion
+
 ### 2026-12-02 · Noé · Chef de projet · Issue #44
 - **Fait** : deuxième relecture de la PR #55 appliquée dans `03_analyse` : justification de la médiane corrigée (EF-03 : poids égal des stations rattaché à la grille, moyenne utilisée à deux endroits) ; nuances ajoutées sur QA-2 (synthèse), QA-3.2 (baisse dès le T1 2022), H-2 (écart du 92) et H-3 (variation du 16/11 comparée aux variations ordinaires sur deux semaines) ; seuil de 26 semaines renvoyé à D-24 ; ruff vérifié sans erreur (pas d'E402)
 - **Décisions** : D-24 (test de sensibilité de la dispersion, 26 semaines, proposée) → déjà dans decisions.md, à valider en équipe
