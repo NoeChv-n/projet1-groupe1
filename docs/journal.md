@@ -34,6 +34,13 @@ _Les plus récentes en haut. Format produit par le LLM avec le mot « clôture �
 > **Règles** : l'entrée de journal est commitée dans la même PR que le travail qu'elle décrit. En cas de conflit sur ce fichier, on garde les deux blocs.
 
 ### 2026-12-06 · Thikana · Responsable données · Issue #58
+- **Fait** : test sur clone vide (installation, download.py, 4 notebooks, dashboard) ; README complété (activation du .venv par terminal, note sur 01_exploration_stations) ; fusion de la branche avec les commits de Noé.
+- **Décisions** : aucune
+- **Anomalies** : aucune dans les données ; écarts : 01_exploration_stations lit un XML 2021 extrait à la main ; dashboard ≈ 30 à 45 s sur Lenovo 16 Go (TB-06 non atteint), signalé à Noé (issue #45)
+- **Bloquant / question** : optimisation du dashboard et correction 01_exploration_stations ?
+- **Prochaine étape** : terminer la fusion, pousser, ouvrir la PR avec Closes #58
+
+### 2026-12-06 · Thikana · Responsable données · Issue #58
 - **Fait** : sections Données (date producteur), Installation, Reproduire l'analyse et Équipe rédigées dans le README
 - **Décisions** : aucune
 - **Anomalies** : aucune
