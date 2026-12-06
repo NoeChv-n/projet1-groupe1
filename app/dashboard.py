@@ -159,7 +159,7 @@ else:
     col1.metric(
         "Commune la moins chère",
         commune_moins_chere["ville"],
-        f"{commune_moins_chere['ecart_med_reg_cts']:+.1f} cts/L vs médiane régionale",
+        f"{commune_moins_chere['ecart_med_reg_cts']:+.1f} cts/L vs médiane de la sélection",
         delta_color="off",
         help=(
             f"{commune_moins_chere['ville']} : prix médian sur "
