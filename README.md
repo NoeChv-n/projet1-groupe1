@@ -40,10 +40,20 @@ Prérequis : Python 3.11 ou plus, Git.
 git clone https://github.com/NoeChv-n/projet1-groupe1.git
 cd projet1-groupe1
 python -m venv .venv
-# Windows
-.venv\Scripts\activate
-# macOS et Linux
-source .venv/bin/activate
+```
+
+Activer l'environnement, selon votre terminal :
+
+| Terminal | Commande |
+|---|---|
+| Invite de commandes Windows (`cmd`) | `.venv\Scripts\activate` |
+| PowerShell | `.venv\Scripts\Activate.ps1` |
+| Git Bash (Windows) | `source .venv/Scripts/activate` |
+| macOS et Linux | `source .venv/bin/activate` |
+
+`(.venv)` apparaît alors au début de la ligne. À refaire à chaque nouveau terminal. Puis :
+
+```
 pip install -r requirements.txt
 ```
 
