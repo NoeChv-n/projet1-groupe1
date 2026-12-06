@@ -53,6 +53,9 @@ Dans VS Code, choisir le noyau des notebooks : Select Kernel > Python Environmen
 ## Reproduire l'analyse
 1. Télécharger les données : `python src/download.py` 
 2. Exécuter `notebooks/01_exploration_historique.ipynb`
+
+Les notebooks `01_*` sont facultatifs. `01_exploration_stations.ipynb` lit le fichier `data/raw/PrixCarburants_annuel_2021.xml`, qui n'est pas produit par `src/download.py` : il faut d'abord décompresser `data/raw/historique_2021.zip` dans `data/raw/`. À corriger : lire le zip directement ou extraire le fichier dans `download.py`.
+
 Ordre d'exécution (D-12). Chaque notebook : Restart + Run All.
 
 | Étape | Commande / notebook | Fichier produit |
