@@ -33,6 +33,13 @@ _Les plus récentes en haut. Format produit par le LLM avec le mot « clôture �
 > **Ce qu'il ne remplace pas** : les décisions vont dans `decisions.md`, les anomalies dans `anomalies.md`, les questions au commanditaire dans `questions.md`. Ici on **renvoie** vers ces fichiers, on ne recopie pas.
 > **Règles** : l'entrée de journal est commitée dans la même PR que le travail qu'elle décrit. En cas de conflit sur ce fichier, on garde les deux blocs.
 
+### 2026-12-06 · Thikana · Responsable données · Issue #58
+- **Fait** : sections Données (date producteur), Installation, Reproduire l'analyse et Équipe rédigées dans le README
+- **Décisions** : aucune
+- **Anomalies** : aucune
+- **Bloquant / question** : rôles S49 à confirmer ; test sur clone vide à faire après la fusion de #45
+- **Prochaine étape** : pousser la branche docs/58-readme-reproductibilite et ouvrir la PR avec Closes #58
+
 ### 2026-12-02 · Noé · Chef de projet · Issue #44
 - **Fait** : deuxième relecture de la PR #55 appliquée dans `03_analyse` : justification de la médiane corrigée (EF-03 : poids égal des stations rattaché à la grille, moyenne utilisée à deux endroits) ; nuances ajoutées sur QA-2 (synthèse), QA-3.2 (baisse dès le T1 2022), H-2 (écart du 92) et H-3 (variation du 16/11 comparée aux variations ordinaires sur deux semaines) ; seuil de 26 semaines renvoyé à D-24 ; ruff vérifié sans erreur (pas d'E402)
 - **Décisions** : D-24 (test de sensibilité de la dispersion, 26 semaines, proposée) → déjà dans decisions.md, à valider en équipe
