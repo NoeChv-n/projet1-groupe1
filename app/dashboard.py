@@ -37,11 +37,11 @@ SOURCE = (
     f"le 18/04/2024), Licence Ouverte Etalab 2.0, téléchargé le {DATE_TELECHARGEMENT}"
 )
 # 5 pouces de large ≈ la largeur d'une demi-colonne : le texte garde sa taille réelle
-HAUTEUR_GRAPHIQUE = (5, 1.9)
+HAUTEUR_GRAPHIQUE = (5, 2.0)
 # Version courte, écrite dans chaque graphique ; la version complète est dans « Détails »
 SOURCE_GRAPHIQUE = (
-    "Source : ministère de l'Économie, prix des carburants (maj 18/04/2024), "
-    f"Etalab 2.0, téléchargé le {DATE_TELECHARGEMENT}"
+    "Source : ministère de l'Économie, prix des carburants (mis à jour le 18/04/2024)\n"
+    f"Licence Ouverte Etalab 2.0, téléchargé le {DATE_TELECHARGEMENT}"
 )
 
 st.set_page_config(page_title="Prix du gazole en Île-de-France", layout="wide")
@@ -71,12 +71,17 @@ def charger_prix_hebdo() -> pd.DataFrame:
 @st.cache_data
 def filtrer_historique(debut, fin, departements):
     historique = pd.read_parquet(CHEMIN_PARQUET, columns=COLONNES + ["ville"])
-    dates = pd.to_datetime(historique["date_releve"])
-    debut = pd.to_datetime(debut)
-    fin_exclue = pd.to_datetime(fin) + pd.Timedelta(days=1)
+    # Même grille que prix_hebdo_par_station : chaque relevé est rattaché au dimanche
+    # qui termine sa semaine, et on filtre sur ce dimanche. Toutes les vues portent
+    # ainsi sur les mêmes semaines entières.
+    semaine = (
+        pd.to_datetime(historique["date_releve"])
+        .dt.to_period("W-SUN")
+        .dt.end_time.dt.normalize()
+    )
     return historique.loc[
-        (dates >= debut)
-        & (dates < fin_exclue)
+        (semaine >= pd.to_datetime(debut))
+        & (semaine <= pd.to_datetime(fin))
         & historique["departement"].astype(str).isin(departements)
     ]
 
@@ -111,14 +116,14 @@ def style_graphique(fig, ax, source):
     ax.title.set_color(couleur_texte)
     ax.xaxis.label.set_color(couleur_texte)
     ax.yaxis.label.set_color(couleur_texte)
-    ax.xaxis.label.set_fontsize(8)
-    ax.yaxis.label.set_fontsize(8)
-    ax.tick_params(colors=couleur_texte, labelsize=8)
+    ax.xaxis.label.set_fontsize(9)
+    ax.yaxis.label.set_fontsize(9)
+    ax.tick_params(colors=couleur_texte, labelsize=8.5)
     for bord in ax.spines.values():
         bord.set_color(couleur_texte)
     # On réserve une bande en bas de la figure pour la source, sous le nom de l'axe x
-    fig.tight_layout(rect=(0, 0.06, 1, 1))
-    fig.text(0.01, 0.01, source, fontsize=6.5, color=couleur_texte, ha="left", va="bottom")
+    fig.tight_layout(rect=(0, 0.12, 1, 1))
+    fig.text(0.01, 0.01, source, fontsize=7.5, color=couleur_texte, ha="left", va="bottom")
 
 
 def afficher_graphique(fig):
@@ -180,7 +185,10 @@ prix_filtre = prix_hebdo[
     & (prix_hebdo["departement"].astype(str).isin(departements_choisis))
 ]
 if prix_filtre.empty:
-    st.warning("Aucune donnée pour ces filtres.")
+    st.warning(
+        "Aucune donnée pour ces filtres. Les prix sont regroupés par semaine, datée du "
+        "dimanche : la période doit contenir au moins un dimanche."
+    )
     st.stop()
 
 # --- Calculs ---
@@ -206,13 +214,15 @@ if len(par_departement) > 1 and autoroute_ok:
     synthese = (
         f"Le lieu pèse plus que le moment : {fr(plus_cher['ecart_cts'])} cts/L entre "
         f"départements, {fr(surcout_cts, signe=True)} cts/L sur autoroute, "
-        "aucun mois ni jour fiable."
+        "aucun mois ni jour fiable sur 2021-2023."
     )
 else:
     synthese = "Aucun mois ni jour de la semaine ne se détache de façon fiable sur 2021-2023."
 st.info(f"**À retenir :** {synthese}")
 st.sidebar.caption(
-    f"Du {debut:%d/%m/%Y} au {fin:%d/%m/%Y} · {len(departements_choisis)} département(s) · "
+    "Filtre par semaines entières, datées du dimanche : "
+    f"du {prix_filtre['semaine'].min():%d/%m/%Y} au {prix_filtre['semaine'].max():%d/%m/%Y} · "
+    f"{len(departements_choisis)} département(s) · "
     f"{prix_filtre['id_station'].nunique()} stations"
 )
 
@@ -266,11 +276,11 @@ else:
 
 carte_kpi(
     col_quand,
-    "QUAND · meilleur moment",
+    "QUAND · constat 2021-2023",
     "Aucun fiable",
     [
-        "Mois : aucun profil fiable sur 3 ans",
-        "Jours : écarts de ±0,3 ct/L seulement",
+        "Mois : établi hors filtres (H-4)",
+        "Jours : ±0,3 ct/L (QA-2.3)",
     ],
 )
 
@@ -279,14 +289,27 @@ if extremes.empty:
 else:
     hausse = extremes[extremes["type"] == "hausse"].iloc[0]
     baisse = extremes[extremes["type"] == "baisse"].iloc[0]
+    # Sur une période courte, la « plus forte hausse » peut être une baisse (ou
+    # l'inverse) : on n'affiche que les vraies hausses (> 0) et les vraies baisses (< 0)
+    if hausse["variation_cts"] > 0:
+        texte_hausse = fr(hausse["variation_cts"], signe=True)
+        date_hausse = f"{hausse['semaine']:%d/%m/%y}"
+    else:
+        texte_hausse, date_hausse = "—", "aucune hausse"
+    if baisse["variation_cts"] < 0:
+        texte_baisse = fr(baisse["variation_cts"], signe=True)
+        date_baisse = f"{baisse['semaine']:%d/%m/%y}"
+        evenement_baisse = baisse["evenement_coincident"] or ""
+    else:
+        texte_baisse, date_baisse, evenement_baisse = "—", "aucune baisse", ""
     carte_kpi(
         col_evol,
         "ÉVOLUTION · hausse / baisse max",
-        f"{fr(hausse['variation_cts'], signe=True)} / {fr(baisse['variation_cts'], signe=True)}",
+        f"{texte_hausse} / {texte_baisse}",
         [
             # Les semaines sont datées du dimanche qui les termine
-            f"cts/L · sem. au {hausse['semaine']:%d/%m/%y} / {baisse['semaine']:%d/%m/%y}",
-            baisse["evenement_coincident"] or "",
+            f"cts/L · sem. au {date_hausse} / {date_baisse}",
+            evenement_baisse,
         ],
     )
 
@@ -306,7 +329,7 @@ with col_g1:
         f"De {fr(mediane['prix_median'].iloc[0], 2)} à "
         f"{fr(mediane['prix_median'].iloc[-1], 2)} €/L, pic à {fr(pic['prix_median'], 2)} €/L "
         f"le {pic['semaine']:%d/%m/%y}",
-        fontsize=9,
+        fontsize=10,
     )
     ax.set_xlabel("Semaine · tirets : changements de la remise, inclus dans les prix (H-3)")
     ax.set_ylabel("Prix médian (€/L)")
@@ -329,14 +352,16 @@ with col_g2:
             f"Autoroute plus chère {nb_positifs} trimestre(s) sur {len(par_trimestre)} "
             f"({fr(par_trimestre['ecart_cts'].min())} à "
             f"{fr(par_trimestre['ecart_cts'].max())} cts/L)",
-            fontsize=9,
+            fontsize=10,
         )
         ax.set_xlabel(
             f"Trimestre (≥ {par_trimestre['nb_a_min'].min():.0f} stations d'autoroute "
             "chaque semaine)"
         )
-        ax.set_ylabel("Autoroute − route\n(cts/L)")
+        ax.set_ylabel("Écart A − R (cts/L)")
         style_graphique(fig, ax, SOURCE_GRAPHIQUE)
+        # 12 trimestres sur une demi-page : libellés un peu plus petits pour ne pas se chevaucher
+        ax.tick_params(axis="x", labelsize=7.5)
         afficher_graphique(fig)
     else:
         st.info("Pas assez de stations d'autoroute dans la sélection pour tracer l'écart (D-19).")
