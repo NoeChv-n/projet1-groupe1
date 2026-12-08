@@ -109,8 +109,7 @@ def style_graphique(fig, ax, source):
     La source est écrite dans l'image (TB-04) : elle reste attachée au graphique
     s'il est copié dans le support de soutenance.
     """
-    sombre = st.context.theme.type == "dark"
-    couleur_texte = "#FAFAFA" if sombre else "#31333F"
+    couleur_texte = "#111111"
     fig.patch.set_alpha(0)
     ax.set_facecolor("none")
     ax.title.set_color(couleur_texte)
