@@ -36,8 +36,9 @@ SOURCE = (
     "Source : ministère de l'Économie, prix des carburants (historique annuel mis à jour "
     f"le 18/04/2024), Licence Ouverte Etalab 2.0, téléchargé le {DATE_TELECHARGEMENT}"
 )
-# 5 pouces de large ≈ la largeur d'une demi-colonne : le texte garde sa taille réelle
-HAUTEUR_GRAPHIQUE = (5, 2.0)
+# Pleine largeur de page : à 12 pouces, les tailles de texte (en pt) restent réelles à l'écran
+TAILLE_COURBE = (12, 5)
+TAILLE_BARRES = (12, 4.5)
 # Version courte, écrite dans chaque graphique ; la version complète est dans « Détails »
 SOURCE_GRAPHIQUE = (
     "Source : ministère de l'Économie, prix des carburants (mis à jour le 18/04/2024)\n"
@@ -113,16 +114,17 @@ def style_graphique(fig, ax, source):
     fig.patch.set_alpha(0)
     ax.set_facecolor("none")
     ax.title.set_color(couleur_texte)
+    ax.title.set_fontsize(14)
     ax.xaxis.label.set_color(couleur_texte)
     ax.yaxis.label.set_color(couleur_texte)
-    ax.xaxis.label.set_fontsize(9)
-    ax.yaxis.label.set_fontsize(9)
-    ax.tick_params(colors=couleur_texte, labelsize=8.5)
+    ax.xaxis.label.set_fontsize(12)
+    ax.yaxis.label.set_fontsize(12)
+    ax.tick_params(colors=couleur_texte, labelsize=11)
     for bord in ax.spines.values():
         bord.set_color(couleur_texte)
     # On réserve une bande en bas de la figure pour la source, sous le nom de l'axe x
     fig.tight_layout(rect=(0, 0.12, 1, 1))
-    fig.text(0.01, 0.01, source, fontsize=7.5, color=couleur_texte, ha="left", va="bottom")
+    fig.text(0.01, 0.01, source, fontsize=10, color=couleur_texte, ha="left", va="bottom")
 
 
 def afficher_graphique(fig):
@@ -314,56 +316,48 @@ else:
 
 # --- Graphiques (TB-03, TB-04) ---
 couleur = sns.color_palette("viridis", 3)[1]
-col_g1, col_g2 = st.columns(2)
+fig, ax = plt.subplots(figsize=TAILLE_COURBE)
+sns.lineplot(data=mediane, x="semaine", y="prix_median", color=couleur, ax=ax)
+for date_effet in evenements["date_effet"]:
+    if debut <= date_effet <= fin:
+        ax.axvline(date_effet, color="grey", linestyle="--", linewidth=0.8)
+pic = mediane.loc[mediane["prix_median"].idxmax()]
+# TB-04 : le titre énonce le constat, recalculé selon les filtres
+ax.set_title(
+    f"De {fr(mediane['prix_median'].iloc[0], 2)} à "
+    f"{fr(mediane['prix_median'].iloc[-1], 2)} €/L, pic à {fr(pic['prix_median'], 2)} €/L "
+    f"le {pic['semaine']:%d/%m/%y}"
+)
+ax.set_xlabel("Semaine · tirets : changements de la remise, inclus dans les prix (H-3)")
+ax.set_ylabel("Prix médian (€/L)")
+ax.xaxis.set_major_formatter(mdates.DateFormatter("%m/%y"))
+style_graphique(fig, ax, SOURCE_GRAPHIQUE)
+afficher_graphique(fig)
 
-with col_g1:
-    fig, ax = plt.subplots(figsize=HAUTEUR_GRAPHIQUE)
-    sns.lineplot(data=mediane, x="semaine", y="prix_median", color=couleur, ax=ax)
-    for date_effet in evenements["date_effet"]:
-        if debut <= date_effet <= fin:
-            ax.axvline(date_effet, color="grey", linestyle="--", linewidth=0.8)
-    pic = mediane.loc[mediane["prix_median"].idxmax()]
-    # TB-04 : le titre énonce le constat, recalculé selon les filtres
-    ax.set_title(
-        f"De {fr(mediane['prix_median'].iloc[0], 2)} à "
-        f"{fr(mediane['prix_median'].iloc[-1], 2)} €/L, pic à {fr(pic['prix_median'], 2)} €/L "
-        f"le {pic['semaine']:%d/%m/%y}",
-        fontsize=10,
+if autoroute_ok:
+    par_trimestre = ecart_autoroute_par_periode(ecart_hebdo, "trimestre")
+    par_trimestre["periode"] = (
+        "T" + par_trimestre["trimestre"].astype(str)
+        + " " + par_trimestre["annee"].astype(str).str[2:]
     )
-    ax.set_xlabel("Semaine · tirets : changements de la remise, inclus dans les prix (H-3)")
-    ax.set_ylabel("Prix médian (€/L)")
-    ax.xaxis.set_major_formatter(mdates.DateFormatter("%m/%y"))
+    fig, ax = plt.subplots(figsize=TAILLE_BARRES)
+    sns.barplot(data=par_trimestre, x="periode", y="ecart_cts", color=couleur, ax=ax)
+    ax.axhline(0, color="grey", linewidth=0.8)
+    nb_positifs = (par_trimestre["ecart_cts"] > 0).sum()
+    ax.set_title(
+        f"Autoroute plus chère {nb_positifs} trimestre(s) sur {len(par_trimestre)} "
+        f"({fr(par_trimestre['ecart_cts'].min())} à "
+        f"{fr(par_trimestre['ecart_cts'].max())} cts/L)"
+    )
+    ax.set_xlabel(
+        f"Trimestre (≥ {par_trimestre['nb_a_min'].min():.0f} stations d'autoroute "
+        "chaque semaine)"
+    )
+    ax.set_ylabel("Écart A − R (cts/L)")
     style_graphique(fig, ax, SOURCE_GRAPHIQUE)
     afficher_graphique(fig)
-
-with col_g2:
-    if autoroute_ok:
-        par_trimestre = ecart_autoroute_par_periode(ecart_hebdo, "trimestre")
-        par_trimestre["periode"] = (
-            "T" + par_trimestre["trimestre"].astype(str)
-            + " " + par_trimestre["annee"].astype(str).str[2:]
-        )
-        fig, ax = plt.subplots(figsize=HAUTEUR_GRAPHIQUE)
-        sns.barplot(data=par_trimestre, x="periode", y="ecart_cts", color=couleur, ax=ax)
-        ax.axhline(0, color="grey", linewidth=0.8)
-        nb_positifs = (par_trimestre["ecart_cts"] > 0).sum()
-        ax.set_title(
-            f"Autoroute plus chère {nb_positifs} trimestre(s) sur {len(par_trimestre)} "
-            f"({fr(par_trimestre['ecart_cts'].min())} à "
-            f"{fr(par_trimestre['ecart_cts'].max())} cts/L)",
-            fontsize=10,
-        )
-        ax.set_xlabel(
-            f"Trimestre (≥ {par_trimestre['nb_a_min'].min():.0f} stations d'autoroute "
-            "chaque semaine)"
-        )
-        ax.set_ylabel("Écart A − R (cts/L)")
-        style_graphique(fig, ax, SOURCE_GRAPHIQUE)
-        # 12 trimestres sur une demi-page : libellés un peu plus petits pour ne pas se chevaucher
-        ax.tick_params(axis="x", labelsize=7.5)
-        afficher_graphique(fig)
-    else:
-        st.info("Pas assez de stations d'autoroute dans la sélection pour tracer l'écart (D-19).")
+else:
+    st.info("Pas assez de stations d'autoroute dans la sélection pour tracer l'écart (D-19).")
 
 # --- Tableaux : communes et départements (QA-1.1, QA-1.2, QA-3.3) ---
 col_t1, col_t2 = st.columns(2)
