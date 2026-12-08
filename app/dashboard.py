@@ -205,16 +205,17 @@ if autoroute_ok:
     surcout_cts = ecart_hebdo["ecart_cts"].median()
 
 mediane = prix_median_hebdo(prix_filtre).sort_values("semaine")
+pic = mediane.loc[mediane["prix_median"].idxmax()]
 evenements = evenements_remise_2022()
-extremes = variations_hebdo_extremes(mediane, evenements, nb_extremes=1)
 
 # --- En-tête et synthèse ---
 st.title("Prix du gazole en Île-de-France")
 if len(par_departement) > 1 and autoroute_ok:
     synthese = (
-        f"Le lieu pèse plus que le moment : {fr(plus_cher['ecart_cts'])} cts/L entre "
-        f"départements, {fr(surcout_cts, signe=True)} cts/L sur autoroute, "
-        "aucun mois ni jour fiable sur 2021-2023."
+        "aucun mois ni jour fiable sur 2021-2023 ; "
+        f"{fr(plus_cher['ecart_cts'])} cts/L entre départements ; "
+        f"{fr(surcout_cts, signe=True)} cts/L sur autoroute ; "
+        f"prix médian au plus haut à {fr(pic['prix_median'], 2)} €/L le {pic['semaine']:%d/%m/%y}."
     )
 else:
     synthese = "Aucun mois ni jour de la semaine ne se détache de façon fiable sur 2021-2023."
@@ -226,104 +227,10 @@ st.sidebar.caption(
     f"{prix_filtre['id_station'].nunique()} stations"
 )
 
-# --- Bandeau de KPI : une carte par question (TB-01) ---
-col_ou, col_auto, col_quand, col_evol = st.columns(4)
-
-if len(par_departement) > 1:
-    carte_kpi(
-        col_ou,
-        "OÙ · départements extrêmes",
-        f"{moins_cher['departement']}",
-        [
-            (
-                f"Moins cher · {fr(moins_cher['prix_median'], 3)} €/L · "
-                f"{moins_cher['nb_stations']} stations"
-            ),
-            (
-                f"Plus cher · {plus_cher['departement']} · "
-                f"{fr(plus_cher['prix_median'], 3)} €/L · {plus_cher['nb_stations']} stations"
-            ),
-            (
-                f"Écart : {fr(plus_cher['ecart_cts'])} cts/L · "
-                f"{euros(plus_cher['ecart_cts'], volume)}"
-            ),
-        ],
-    )
-else:
-    carte_kpi(
-        col_ou,
-        "OÙ · prix médian du département",
-        f"{fr(moins_cher['prix_median'], 3)} €/L",
-        [f"{moins_cher['nb_stations']} stations", "Choisir plusieurs départements pour comparer"],
-    )
-
-if autoroute_ok:
-    carte_kpi(
-        col_auto,
-        "AUTOROUTE · surcoût médian",
-        f"{fr(surcout_cts, signe=True)} cts/L",
-        [
-            f"soit {euros(surcout_cts, volume)} de " + ("surcoût" if surcout_cts > 0 else "moins"),
-            # Q-05 : nombre de stations de chaque groupe, semaine par semaine
-            (
-                f"{ecart_hebdo['nb_a'].min():.0f}–{ecart_hebdo['nb_a'].max():.0f} stations A, "
-                f"{ecart_hebdo['nb_r'].min():.0f}–{ecart_hebdo['nb_r'].max():.0f} R / sem."
-            ),
-            (
-                f"positif {(ecart_hebdo['ecart_cts'] > 0).sum()} semaine(s) "
-                f"sur {ecart_hebdo['ecart_cts'].notna().sum()}"
-            ),
-        ],
-    )
-else:
-    carte_kpi(
-        col_auto,
-        "AUTOROUTE · surcoût médian",
-        "—",
-        [f"{nb_stations_a} station(s) A : il en faut {SEUIL_STATIONS_A} (D-19)"],
-    )
-
-carte_kpi(
-    col_quand,
-    "QUAND · constat 2021-2023",
-    "Aucun fiable",
-    [
-        "Mois : établi hors filtres (H-4)",
-        "Jours : ±0,3 ct/L (QA-2.3)",
-    ],
-)
-
-if extremes.empty:
-    carte_kpi(col_evol, "ÉVOLUTION · variations extrêmes", "—", ["Il faut au moins deux semaines."])
-else:
-    hausse = extremes[extremes["type"] == "hausse"].iloc[0]
-    baisse = extremes[extremes["type"] == "baisse"].iloc[0]
-    # Sur une période courte, la « plus forte hausse » peut être une baisse (ou
-    # l'inverse) : on n'affiche que les vraies hausses (> 0) et les vraies baisses (< 0)
-    if hausse["variation_cts"] > 0:
-        texte_hausse = fr(hausse["variation_cts"], signe=True)
-        date_hausse = f"{hausse['semaine']:%d/%m/%y}"
-    else:
-        texte_hausse, date_hausse = "—", "aucune hausse"
-    if baisse["variation_cts"] < 0:
-        texte_baisse = fr(baisse["variation_cts"], signe=True)
-        date_baisse = f"{baisse['semaine']:%d/%m/%y}"
-        evenement_baisse = baisse["evenement_coincident"] or ""
-    else:
-        texte_baisse, date_baisse, evenement_baisse = "—", "aucune baisse", ""
-    carte_kpi(
-        col_evol,
-        "ÉVOLUTION · hausse / baisse max",
-        f"{texte_hausse} / {texte_baisse}",
-        [
-            # Les semaines sont datées du dimanche qui les termine
-            f"cts/L · sem. au {date_hausse} / {date_baisse}",
-            evenement_baisse,
-        ],
-    )
-
 # --- Quand : le constat sur les mois et les jours (H-4, QA-2.3) ---
-st.subheader("Quand : aucun mois ni jour de la semaine ne se détache de façon fiable")
+st.subheader(
+    "Quand : aucun mois ni jour ne se détache de façon fiable · jours : ±0,3 ct/L"
+)
 st.markdown(
     "- **Mois** : constat établi sur l'ensemble 2021-2023, hors filtres (H-4).\n"
     "- **Jours de la semaine** : écart de ±0,3 ct/L seulement (QA-2.3)."
@@ -479,7 +386,6 @@ sns.lineplot(data=mediane, x="semaine", y="prix_median", color=couleur, ax=ax)
 for date_effet in evenements["date_effet"]:
     if debut <= date_effet <= fin:
         ax.axvline(date_effet, color="grey", linestyle="--", linewidth=0.8)
-pic = mediane.loc[mediane["prix_median"].idxmax()]
 # TB-04 : le titre énonce le constat, recalculé selon les filtres
 ax.set_title(
     f"De {fr(mediane['prix_median'].iloc[0], 2)} à "
