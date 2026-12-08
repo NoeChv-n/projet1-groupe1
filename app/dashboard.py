@@ -354,9 +354,8 @@ if autoroute_ok:
     ax.axhline(0, color="grey", linewidth=0.8)
     nb_positifs = (par_trimestre["ecart_cts"] > 0).sum()
     ax.set_title(
-        f"Autoroute plus chère {nb_positifs} trimestre(s) sur {len(par_trimestre)} "
-        f"({fr(par_trimestre['ecart_cts'].min())} à "
-        f"{fr(par_trimestre['ecart_cts'].max())} cts/L)"
+        f"Autoroute : {fr(surcout_cts, signe=True)} cts/L de surcoût médian, "
+        f"plus chère {nb_positifs} trimestre(s) sur {len(par_trimestre)}"
     )
     ax.set_xlabel(
         f"Trimestre (≥ {par_trimestre['nb_a_min'].min():.0f} stations d'autoroute "
@@ -368,58 +367,123 @@ if autoroute_ok:
 else:
     st.info("Pas assez de stations d'autoroute dans la sélection pour tracer l'écart (D-19).")
 
-# --- Tableaux : communes et départements (QA-1.1, QA-1.2, QA-3.3) ---
-col_t1, col_t2 = st.columns(2)
-
-with col_t1:
-    communes = classement_communes(debut, fin, tuple(departements_choisis))
-    st.caption(f"**Communes** (au moins 5 stations, D-08) · {len(communes)} classées")
-    moins_cheres = communes.head(NB_COMMUNES).reset_index(drop=True)
-    plus_cheres = communes.tail(NB_COMMUNES).iloc[::-1].reset_index(drop=True)
-    classement = pd.DataFrame({
-        "Moins chères": moins_cheres["ville"],
-        "€/L ": moins_cheres["prix_median"].map(lambda prix: fr(prix, 3)),
-        "Plus chères": plus_cheres["ville"],
-        "€/L": plus_cheres["prix_median"].map(lambda prix: fr(prix, 3)),
-    })
-    st.dataframe(classement, hide_index=True, width="stretch", row_height=HAUTEUR_LIGNE)
-
-
-with col_t2:
-    st.caption("**Départements** · écart au moins cher, surcoût autoroute si ≥ 5 stations A (D-19)")
-    autoroute_dep = ecart_autoroute_par_departement(prix_filtre, SEUIL_STATIONS_A)
-    tableau = par_departement[["departement", "prix_median", "ecart_cts", "nb_stations"]].copy()
-    tableau["departement"] = tableau["departement"].astype(str)
-    if not autoroute_dep.empty:
-        autoroute_dep["departement"] = autoroute_dep["departement"].astype(str)
-        # D-19 : l'écart n'est affiché que pour les départements d'au moins 5 stations A
-        autoroute_dep["surcout_a"] = autoroute_dep["ecart_cts"].where(autoroute_dep["interprete"])
-        tableau = tableau.merge(
-            autoroute_dep[["departement", "surcout_a", "nb_stations_a"]],
-            on="departement",
-            how="left",
-        )
-    # Mise en forme française ; « — » quand l'écart autoroute n'est pas interprétable (D-19)
-    tableau["prix_median"] = tableau["prix_median"].map(lambda prix: fr(prix, 3))
-    tableau["ecart_cts"] = tableau["ecart_cts"].map(fr)
-    if "surcout_a" in tableau:
-        tableau["surcout_a"] = tableau["surcout_a"].map(
-            lambda ecart: fr(ecart, signe=True) if pd.notna(ecart) else "—"
-        )
-        tableau["nb_stations_a"] = tableau["nb_stations_a"].fillna(0).astype(int)
-    st.dataframe(
-        tableau.rename(columns={
-            "departement": "Dépt",
-            "prix_median": "€/L",
-            "ecart_cts": "Écart (cts)",
-            "nb_stations": "Stations",
-            "surcout_a": "Autoroute (cts)",
-            "nb_stations_a": "Stations A",
-        }),
-        hide_index=True,
-        width="stretch",
-        row_height=HAUTEUR_LIGNE,
+# --- Où : classement visuel des communes (QA-1.1, QA-1.2, QA-3.3) ---
+communes = classement_communes(debut, fin, tuple(departements_choisis))
+moins_cheres = communes.head(NB_COMMUNES).reset_index(drop=True)
+plus_cheres = communes.tail(NB_COMMUNES).iloc[::-1].reset_index(drop=True)
+st.subheader("Où les prix sont-ils les plus bas et les plus élevés ?")
+if len(par_departement) > 1:
+    col_dep_moins, col_dep_plus = st.columns(2)
+    carte_kpi(
+        col_dep_moins,
+        "Département le moins cher",
+        f"{moins_cher['departement']}",
+        [
+            (
+                f"{fr(moins_cher['prix_median'], 3)} €/L · "
+                f"{moins_cher['nb_stations']} stations"
+            )
+        ],
     )
+    carte_kpi(
+        col_dep_plus,
+        "Département le plus cher",
+        f"{plus_cher['departement']}",
+        [
+            (
+                f"{fr(plus_cher['prix_median'], 3)} €/L · "
+                f"{plus_cher['nb_stations']} stations"
+            ),
+            (
+                f"{fr(plus_cher['ecart_cts'])} cts/L de plus que le "
+                f"{moins_cher['departement']}"
+            ),
+            f"soit {euros(plus_cher['ecart_cts'], volume)} d'écart",
+        ],
+    )
+else:
+    st.info("Choisis plusieurs départements pour comparer.")
+
+st.markdown(
+    f"Communes avec au moins 5 stations (D-08) · "
+    f"{len(communes)} commune(s) classée(s)"
+)
+
+if communes.empty:
+    st.info("Aucune commune ne compte au moins 5 stations pour les filtres sélectionnés.")
+else:
+    col_moins_chere, col_plus_chere = st.columns(2)
+    with col_moins_chere.container(border=True):
+        st.markdown("**Communes les moins chères**")
+        for rang, commune in moins_cheres.iterrows():
+            st.markdown(
+                f"{rang + 1}. **{commune['ville']}** — "
+                f"{fr(commune['prix_median'], 3)} €/L · {commune['nb_stations']} stations"
+            )
+    with col_plus_chere.container(border=True):
+        st.markdown("**Communes les plus chères**")
+        for rang, commune in plus_cheres.iterrows():
+            st.markdown(
+                f"{rang + 1}. **{commune['ville']}** — "
+                f"{fr(commune['prix_median'], 3)} €/L · {commune['nb_stations']} stations"
+            )
+
+with st.expander("Détails complets des communes et départements"):
+    col_t1, col_t2 = st.columns(2)
+
+    with col_t1:
+        st.caption("**Communes** · classement complet (au moins 5 stations, D-08)")
+        st.dataframe(
+            communes.rename(columns={
+                "departement": "Dépt",
+                "ville": "Commune",
+                "prix_median": "Prix médian (€/L)",
+                "nb_stations": "Stations",
+                "ecart_med_reg_cts": "Écart région (cts/L)",
+                "ecart_med_reg_eur_100l": "Écart région (€/100 L)",
+            }),
+            hide_index=True,
+            width="stretch",
+            row_height=HAUTEUR_LIGNE,
+        )
+
+    with col_t2:
+        st.caption("**Départements** · prix, écarts et surcoût autoroute (D-19)")
+        autoroute_dep = ecart_autoroute_par_departement(prix_filtre, SEUIL_STATIONS_A)
+        tableau = par_departement[["departement", "prix_median", "ecart_cts", "nb_stations"]].copy()
+        tableau["departement"] = tableau["departement"].astype(str)
+        if not autoroute_dep.empty:
+            autoroute_dep["departement"] = autoroute_dep["departement"].astype(str)
+            # D-19 : l'écart n'est affiché que pour les départements d'au moins 5 stations A
+            autoroute_dep["surcout_a"] = autoroute_dep["ecart_cts"].where(
+                autoroute_dep["interprete"]
+            )
+            tableau = tableau.merge(
+                autoroute_dep[["departement", "surcout_a", "nb_stations_a"]],
+                on="departement",
+                how="left",
+            )
+        # Mise en forme française ; « — » quand l'écart autoroute n'est pas interprétable (D-19)
+        tableau["prix_median"] = tableau["prix_median"].map(lambda prix: fr(prix, 3))
+        tableau["ecart_cts"] = tableau["ecart_cts"].map(fr)
+        if "surcout_a" in tableau:
+            tableau["surcout_a"] = tableau["surcout_a"].map(
+                lambda ecart: fr(ecart, signe=True) if pd.notna(ecart) else "—"
+            )
+            tableau["nb_stations_a"] = tableau["nb_stations_a"].fillna(0).astype(int)
+        st.dataframe(
+            tableau.rename(columns={
+                "departement": "Dépt",
+                "prix_median": "€/L",
+                "ecart_cts": "Écart (cts)",
+                "nb_stations": "Stations",
+                "surcout_a": "Autoroute (cts)",
+                "nb_stations_a": "Stations A",
+            }),
+            hide_index=True,
+            width="stretch",
+            row_height=HAUTEUR_LIGNE,
+        )
 
 # --- Pied de page : limites visibles (TB-05), source (CDC §13), export (TB-08) ---
 col_p1, col_p2, col_p3 = st.columns([6, 1, 1], vertical_alignment="center")
