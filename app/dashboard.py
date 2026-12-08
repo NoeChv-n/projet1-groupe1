@@ -22,7 +22,6 @@ from src.indicators import (
     prix_median_hebdo,
     prix_median_par_commune,
     prix_median_par_departement,
-    variations_hebdo_extremes,
 )
 
 CHEMIN_PARQUET = RACINE / "data" / "processed" / "historique_joint_idf.parquet"
