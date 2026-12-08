@@ -233,12 +233,21 @@ col_ou, col_auto, col_quand, col_evol = st.columns(4)
 if len(par_departement) > 1:
     carte_kpi(
         col_ou,
-        "OÙ · département le moins cher",
+        "OÙ · départements extrêmes",
         f"{moins_cher['departement']}",
         [
-            f"{fr(plus_cher['ecart_cts'])} cts/L de moins que le {plus_cher['departement']}",
-            f"soit {euros(plus_cher['ecart_cts'], volume)} d'économie",
-            f"{moins_cher['nb_stations']} stations",
+            (
+                f"Moins cher · {fr(moins_cher['prix_median'], 3)} €/L · "
+                f"{moins_cher['nb_stations']} stations"
+            ),
+            (
+                f"Plus cher · {plus_cher['departement']} · "
+                f"{fr(plus_cher['prix_median'], 3)} €/L · {plus_cher['nb_stations']} stations"
+            ),
+            (
+                f"Écart : {fr(plus_cher['ecart_cts'])} cts/L · "
+                f"{euros(plus_cher['ecart_cts'], volume)}"
+            ),
         ],
     )
 else:
