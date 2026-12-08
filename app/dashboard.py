@@ -323,49 +323,12 @@ else:
         ],
     )
 
-# --- Graphiques (TB-03, TB-04) ---
-couleur = sns.color_palette("viridis", 3)[1]
-fig, ax = plt.subplots(figsize=TAILLE_COURBE)
-sns.lineplot(data=mediane, x="semaine", y="prix_median", color=couleur, ax=ax)
-for date_effet in evenements["date_effet"]:
-    if debut <= date_effet <= fin:
-        ax.axvline(date_effet, color="grey", linestyle="--", linewidth=0.8)
-pic = mediane.loc[mediane["prix_median"].idxmax()]
-# TB-04 : le titre énonce le constat, recalculé selon les filtres
-ax.set_title(
-    f"De {fr(mediane['prix_median'].iloc[0], 2)} à "
-    f"{fr(mediane['prix_median'].iloc[-1], 2)} €/L, pic à {fr(pic['prix_median'], 2)} €/L "
-    f"le {pic['semaine']:%d/%m/%y}"
+# --- Quand : le constat sur les mois et les jours (H-4, QA-2.3) ---
+st.subheader("Quand : aucun mois ni jour de la semaine ne se détache de façon fiable")
+st.markdown(
+    "- **Mois** : constat établi sur l'ensemble 2021-2023, hors filtres (H-4).\n"
+    "- **Jours de la semaine** : écart de ±0,3 ct/L seulement (QA-2.3)."
 )
-ax.set_xlabel("Semaine · tirets : changements de la remise, inclus dans les prix (H-3)")
-ax.set_ylabel("Prix médian (€/L)")
-ax.xaxis.set_major_formatter(mdates.DateFormatter("%m/%y"))
-style_graphique(fig, ax, SOURCE_GRAPHIQUE)
-afficher_graphique(fig)
-
-if autoroute_ok:
-    par_trimestre = ecart_autoroute_par_periode(ecart_hebdo, "trimestre")
-    par_trimestre["periode"] = (
-        "T" + par_trimestre["trimestre"].astype(str)
-        + " " + par_trimestre["annee"].astype(str).str[2:]
-    )
-    fig, ax = plt.subplots(figsize=TAILLE_BARRES)
-    sns.barplot(data=par_trimestre, x="periode", y="ecart_cts", color=couleur, ax=ax)
-    ax.axhline(0, color="grey", linewidth=0.8)
-    nb_positifs = (par_trimestre["ecart_cts"] > 0).sum()
-    ax.set_title(
-        f"Autoroute : {fr(surcout_cts, signe=True)} cts/L de surcoût médian, "
-        f"plus chère {nb_positifs} trimestre(s) sur {len(par_trimestre)}"
-    )
-    ax.set_xlabel(
-        f"Trimestre (≥ {par_trimestre['nb_a_min'].min():.0f} stations d'autoroute "
-        "chaque semaine)"
-    )
-    ax.set_ylabel("Écart A − R (cts/L)")
-    style_graphique(fig, ax, SOURCE_GRAPHIQUE)
-    afficher_graphique(fig)
-else:
-    st.info("Pas assez de stations d'autoroute dans la sélection pour tracer l'écart (D-19).")
 
 # --- Où : classement visuel des communes (QA-1.1, QA-1.2, QA-3.3) ---
 communes = classement_communes(debut, fin, tuple(departements_choisis))
@@ -484,6 +447,51 @@ with st.expander("Détails complets des communes et départements"):
             width="stretch",
             row_height=HAUTEUR_LIGNE,
         )
+
+# --- Graphique autoroute (TB-03) ---
+couleur = sns.color_palette("viridis", 3)[1]
+if autoroute_ok:
+    par_trimestre = ecart_autoroute_par_periode(ecart_hebdo, "trimestre")
+    par_trimestre["periode"] = (
+        "T" + par_trimestre["trimestre"].astype(str)
+        + " " + par_trimestre["annee"].astype(str).str[2:]
+    )
+    fig, ax = plt.subplots(figsize=TAILLE_BARRES)
+    sns.barplot(data=par_trimestre, x="periode", y="ecart_cts", color=couleur, ax=ax)
+    ax.axhline(0, color="grey", linewidth=0.8)
+    nb_positifs = (par_trimestre["ecart_cts"] > 0).sum()
+    ax.set_title(
+        f"Autoroute : {fr(surcout_cts, signe=True)} cts/L de surcoût médian, "
+        f"plus chère {nb_positifs} trimestre(s) sur {len(par_trimestre)}"
+    )
+    ax.set_xlabel(
+        f"Trimestre (≥ {par_trimestre['nb_a_min'].min():.0f} stations d'autoroute "
+        "chaque semaine)"
+    )
+    ax.set_ylabel("Écart A − R (cts/L)")
+    style_graphique(fig, ax, SOURCE_GRAPHIQUE)
+    afficher_graphique(fig)
+else:
+    st.info("Pas assez de stations d'autoroute dans la sélection pour tracer l'écart (D-19).")
+
+# --- Choc : évolution hebdomadaire des prix (TB-04) ---
+fig, ax = plt.subplots(figsize=TAILLE_COURBE)
+sns.lineplot(data=mediane, x="semaine", y="prix_median", color=couleur, ax=ax)
+for date_effet in evenements["date_effet"]:
+    if debut <= date_effet <= fin:
+        ax.axvline(date_effet, color="grey", linestyle="--", linewidth=0.8)
+pic = mediane.loc[mediane["prix_median"].idxmax()]
+# TB-04 : le titre énonce le constat, recalculé selon les filtres
+ax.set_title(
+    f"De {fr(mediane['prix_median'].iloc[0], 2)} à "
+    f"{fr(mediane['prix_median'].iloc[-1], 2)} €/L, pic à {fr(pic['prix_median'], 2)} €/L "
+    f"le {pic['semaine']:%d/%m/%y}"
+)
+ax.set_xlabel("Semaine · tirets : changements de la remise, inclus dans les prix (H-3)")
+ax.set_ylabel("Prix médian (€/L)")
+ax.xaxis.set_major_formatter(mdates.DateFormatter("%m/%y"))
+style_graphique(fig, ax, SOURCE_GRAPHIQUE)
+afficher_graphique(fig)
 
 # --- Pied de page : limites visibles (TB-05), source (CDC §13), export (TB-08) ---
 col_p1, col_p2, col_p3 = st.columns([6, 1, 1], vertical_alignment="center")
