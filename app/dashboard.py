@@ -400,10 +400,13 @@ afficher_graphique(fig)
 
 # --- Pied de page : limites visibles (TB-05), source (CDC §13), export (TB-08) ---
 col_p1, col_p2, col_p3 = st.columns([6, 1, 1], vertical_alignment="center")
-col_p1.caption(
+col_p1.markdown(
     "⚠️ **Limites** : stations fermées sans ville (ANO-13) ; prix 2021 remis à l'échelle "
     "(ANO-06) ; remise à la pompe en 2022 ; stations N exclues de l'écart autoroute (ANO-14) ; "
-    "une coïncidence avec un événement ne prouve pas un lien de cause."
+    "pas de colonne d'enseigne : les remises de TotalEnergies se lisent dans la médiane "
+    "comme un facteur de confusion (EF-08), pas comme un effet mesuré, ce qui touche "
+    "l'écart autoroute du T3 2022 ; une coïncidence avec un événement ne prouve pas un lien "
+    "de cause."
 )
 with col_p2.popover("Détails", width="stretch"):
     st.markdown(
