@@ -17,9 +17,9 @@ _Mis à jour par le chef de projet au début de chaque semaine école et après 
 | Samuel Sanvee      | @Samolo007      | Responsable données     | #45, #59 à #61           |
 | Hafsa Aboulfaid    | @aboulfaidhafsa | Responsable dépôt       | #56, #59 à #61           |
 
-**Fait** : jointure (#35) ; H-1 à H-3 testées (#41, #42, #43) ; `03_analyse` exécutable de bout en bout (#44) ; `v0.3` posé (#46)
-**En cours** : tableau de bord bêta (#45, PR #63) ; chocs de 2022 (#56) ; recommandations (#57) ; README (#58)
-**Bloquants** : J3 partiellement tenu (tableau de bord absent de `v0.3`) ; D-20, D-23, D-24, D-25 à valider (#47)
+**Fait** : jointure (#35) ; H-1 à H-3 testées (#41, #42, #43) ; `03_analyse` exécutable de bout en bout (#44) ; `v0.3` posé (#46) ; tableau de bord bêta fusionné le 06/12 (#45, PR #63 et #66)
+**En cours** : chocs de 2022 (#56) ; recommandations (#57) ; README (#58) ; soutenance (#59)
+**Bloquants** : tableau de bord absent de `v0.3` (fusionné après le tag, D-25) ; D-19 à D-25 à valider (#47)
 
 ---
 
@@ -36,7 +36,14 @@ _Les plus récentes en haut. Format produit par le LLM avec le mot « clôture �
 - **Décisions** : D-25 (pose tardive de `v0.3`, proposée) → déjà dans decisions.md, à valider en équipe
 - **Anomalies** : ANO-17 modifiée (niveau de titre uniquement)
 - **Bloquant / question** : J3 partiellement tenu : le tableau de bord bêta (#45) n'est pas dans `v0.3`
-- **Prochaine étape** : faire approuver la PR #62 par Samuel, puis relire la PR #63 (tableau de bord bêta)
+- **Prochaine étape** : faire approuver la PR #62 par Samuel, puis faire valider D-19 à D-25 en équipe (#47)
+
+### 2026-12-06 · Samuel · Responsable dépôt · Issue #45
+- **Fait** : corrections de la revue du 05/12 : retrait de 3 notebooks ajoutés par erreur (git revert), seuil de 5 stations d'autoroute pour le surcoût (D-19), libellé de l'écart de la commune
+- **Décisions** : seuil D-19 appliqué à la sélection entière et non par département → à reporter dans decisions.md si l'équipe valide
+- **Anomalies** : aucune
+- **Bloquant / question** : date de mise à jour du producteur (18/04/2024) à confirmer avec Noé
+- **Prochaine étape** : nouvelle relecture de la PR, puis fusion
 
 ### 2026-12-02 · Noé · Chef de projet · Issue #44
 - **Fait** : deuxième relecture de la PR #55 appliquée dans `03_analyse` : justification de la médiane corrigée (EF-03 : poids égal des stations rattaché à la grille, moyenne utilisée à deux endroits) ; nuances ajoutées sur QA-2 (synthèse), QA-3.2 (baisse dès le T1 2022), H-2 (écart du 92) et H-3 (variation du 16/11 comparée aux variations ordinaires sur deux semaines) ; seuil de 26 semaines renvoyé à D-24 ; ruff vérifié sans erreur (pas d'E402)
