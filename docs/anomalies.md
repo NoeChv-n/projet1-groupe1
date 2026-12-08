@@ -253,7 +253,7 @@
 - **Impact sur l'analyse** : 105 stations retirées de QA-1.2 ; certaines communes hors 75 peuvent passer sous le seuil D-08 de 5 stations. Aucun impact sur QA-1.1 (H-2) ni sur QA-1.3.
 - **Détectée par / date** : Hafsa, 2026-11-20 · #42
 
-### ANO-17 · Semaines à cheval sur deux années comptées dans l'année du dimanche
+## ANO-17 · Semaines à cheval sur deux années comptées dans l'année du dimanche
 - **Colonne(s) concernée(s)** : `semaine` (issue de `date_releve` par `prix_hebdo_par_station()`)
 - **Description** : `resample("W")` date chaque semaine de son dimanche. La semaine du 27/12/2021 au 02/01/2022 est rattachée à 2022, celle du 26/12/2022 au 01/01/2023 à 2023. Une station qui n'a publié que fin décembre est comptée dans l'année suivante, où elle n'a aucun relevé.
 - **Ampleur** : 41 stations comptées en 2022 sans relevé en 2022 (semaine se terminant le 02/01/2022) ; 32 en 2023 (semaine se terminant le 01/01/2023). L'effet joue aussi dans l'autre sens : 2 stations du 75 (75015034, 75015035) n'ont des relevés en 2022 qu'entre le 26 et le 30/12/2022, et la grille les rattache à 2023. Bilan : 840 + 41 − 2 = 879 en 2022 et 831 + 32 − 0 = 863 en 2023, soit la somme des stations de `dispersion_par_departement()`, contre 840 et 831 stations ayant des relevés. Aucune station n'est rattachée à deux départements.
