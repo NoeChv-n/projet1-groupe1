@@ -96,9 +96,9 @@ def carte_kpi(colonne, titre, valeur, lignes):
     with colonne.container(border=True):
         contexte = "<br>".join(lignes)
         st.markdown(
-            f"<div style='font-size:0.75rem;font-weight:600;opacity:0.7'>{titre}</div>"
-            f"<div style='font-size:1.9rem;font-weight:700;line-height:1.3'>{valeur}</div>"
-            f"<div style='font-size:0.8rem;opacity:0.7;line-height:1.4'>{contexte}</div>",
+            f"<div style='font-size:1rem;font-weight:600'>{titre}</div>"
+            f"<div style='font-size:2.4rem;font-weight:700;line-height:1.3'>{valeur}</div>"
+            f"<div style='font-size:1rem;line-height:1.4'>{contexte}</div>",
             unsafe_allow_html=True,
         )
 
