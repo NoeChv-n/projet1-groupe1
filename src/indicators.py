@@ -597,7 +597,7 @@ def dispersion_par_departement(
         ]
     ]
 def evenements_chocs_2022() -> pd.DataFrame:
-    """Dates et périodes des chocs et événements de marché de 2022 en France (QA-4.3).
+    """Dates et périodes des chocs, remises de l'État et événements de marché de 2022 (QA-4.3).
 
     Entrée : aucune. Responsable : Hafsa.
     Sortie : date_debut, date_fin, evenement, source.
@@ -674,7 +674,23 @@ def evenements_chocs_2022() -> pd.DataFrame:
             ),
         },
     ]
-    df = pd.DataFrame(lignes)
+
+    remises_etat = evenements_remise_2022().copy()
+    lignes_etat = [
+        {
+            "date_debut": pd.to_datetime(row["date_effet"]),
+            "date_fin": pd.to_datetime(row["date_effet"]),
+            "evenement": (
+                f"[Remise État] {row['evenement']} "
+                f"({row['remise_avant_cts']} -> {row['remise_apres_cts']} cts/L)"
+            ),
+            "source": row["source"],
+        }
+        for _, row in remises_etat.iterrows()
+    ]
+
+    df = pd.DataFrame([*lignes, *lignes_etat])
     df["date_debut"] = pd.to_datetime(df["date_debut"])
     df["date_fin"] = pd.to_datetime(df["date_fin"])
+    df = df.sort_values(["date_debut", "evenement"], kind="stable").reset_index(drop=True)
     return df[["date_debut", "date_fin", "evenement", "source"]]
