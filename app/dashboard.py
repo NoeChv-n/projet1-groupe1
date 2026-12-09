@@ -1,6 +1,8 @@
+import io
 import sys
 from pathlib import Path
 
+import matplotlib.dates as mdates
 import matplotlib.pyplot as plt
 import pandas as pd
 import seaborn as sns
@@ -12,6 +14,8 @@ sys.path.insert(0, str(RACINE))
 
 from src.indicators import (
     ecart_autoroute_hebdo,
+    ecart_autoroute_par_departement,
+    ecart_autoroute_par_periode,
     evenements_remise_2022,
     exclure_stations_n,
     prix_hebdo_par_station,
@@ -25,8 +29,29 @@ CHEMIN_PARQUET = RACINE / "data" / "processed" / "historique_joint_idf.parquet"
 COLONNES = ["id_station", "departement", "implantation", "date_releve", "prix_gazole"]
 DATE_TELECHARGEMENT = "28/10/2026"
 SEUIL_STATIONS_A = 5  # D-19 : minimum de stations d'autoroute pour interpréter l'écart
+NB_COMMUNES = 5  # taille du classement des communes (QA-1.2)
+HAUTEUR_LIGNE = 28  # lignes de tableau plus serrées que les 35 px par défaut
+# §13 du CDC : producteur et date de dernière mise à jour visibles dans le tableau de bord
+SOURCE = (
+    "Source : ministère de l'Économie, prix des carburants (historique annuel mis à jour "
+    f"le 18/04/2024), Licence Ouverte Etalab 2.0, téléchargé le {DATE_TELECHARGEMENT}"
+)
+# 5 pouces de large ≈ la largeur d'une demi-colonne : le texte garde sa taille réelle
+HAUTEUR_GRAPHIQUE = (5, 2.0)
+# Version courte, écrite dans chaque graphique ; la version complète est dans « Détails »
+SOURCE_GRAPHIQUE = (
+    "Source : ministère de l'Économie, prix des carburants (mis à jour le 18/04/2024)\n"
+    f"Licence Ouverte Etalab 2.0, téléchargé le {DATE_TELECHARGEMENT}"
+)
 
 st.set_page_config(page_title="Prix du gazole en Île-de-France", layout="wide")
+
+# Streamlit laisse une grande marge en haut de page : on la réduit pour gagner un écran
+st.markdown(
+    "<style>.block-container {padding-top: 3rem; padding-bottom: 0.5rem;}"
+    "h1 {font-size: 1.8rem !important; padding: 0 !important;}</style>",
+    unsafe_allow_html=True,
+)
 
 if not CHEMIN_PARQUET.exists():
     st.error(
@@ -46,27 +71,83 @@ def charger_prix_hebdo() -> pd.DataFrame:
 @st.cache_data
 def filtrer_historique(debut, fin, departements):
     historique = pd.read_parquet(CHEMIN_PARQUET, columns=COLONNES + ["ville"])
-    dates = pd.to_datetime(historique["date_releve"])
-    debut = pd.to_datetime(debut)
-    fin_exclue = pd.to_datetime(fin) + pd.Timedelta(days=1)
+    # Même grille que prix_hebdo_par_station : chaque relevé est rattaché au dimanche
+    # qui termine sa semaine, et on filtre sur ce dimanche. Toutes les vues portent
+    # ainsi sur les mêmes semaines entières.
+    semaine = (
+        pd.to_datetime(historique["date_releve"])
+        .dt.to_period("W-SUN")
+        .dt.end_time.dt.normalize()
+    )
     return historique.loc[
-        (dates >= debut)
-        & (dates < fin_exclue)
+        (semaine >= pd.to_datetime(debut))
+        & (semaine <= pd.to_datetime(fin))
         & historique["departement"].astype(str).isin(departements)
     ]
 
 
 @st.cache_data
-def kpi_commune_la_moins_chere(debut, fin, departements):
-    communes = prix_median_par_commune(filtrer_historique(debut, fin, departements))
-    if communes.empty:
-        return None
-    # Le tableau est trié par prix croissant : la première ligne est la moins chère
-    return communes.iloc[0].to_dict()
+def classement_communes(debut, fin, departements):
+    return prix_median_par_commune(filtrer_historique(debut, fin, departements))
+
+
+def carte_kpi(colonne, titre, valeur, lignes):
+    """Carte encadrée : titre, grande valeur, puis lignes de contexte visibles."""
+    with colonne.container(border=True):
+        contexte = "<br>".join(lignes)
+        st.markdown(
+            f"<div style='font-size:0.75rem;font-weight:600;opacity:0.7'>{titre}</div>"
+            f"<div style='font-size:1.9rem;font-weight:700;line-height:1.3'>{valeur}</div>"
+            f"<div style='font-size:0.8rem;opacity:0.7;line-height:1.4'>{contexte}</div>",
+            unsafe_allow_html=True,
+        )
+
+
+def style_graphique(fig, ax, source):
+    """Fond transparent, texte de la couleur du thème : contraste suffisant (CDC §13).
+
+    La source est écrite dans l'image (TB-04) : elle reste attachée au graphique
+    s'il est copié dans le support de soutenance.
+    """
+    sombre = st.context.theme.type == "dark"
+    couleur_texte = "#FAFAFA" if sombre else "#31333F"
+    fig.patch.set_alpha(0)
+    ax.set_facecolor("none")
+    ax.title.set_color(couleur_texte)
+    ax.xaxis.label.set_color(couleur_texte)
+    ax.yaxis.label.set_color(couleur_texte)
+    ax.xaxis.label.set_fontsize(9)
+    ax.yaxis.label.set_fontsize(9)
+    ax.tick_params(colors=couleur_texte, labelsize=8.5)
+    for bord in ax.spines.values():
+        bord.set_color(couleur_texte)
+    # On réserve une bande en bas de la figure pour la source, sous le nom de l'axe x
+    fig.tight_layout(rect=(0, 0.12, 1, 1))
+    fig.text(0.01, 0.01, source, fontsize=7.5, color=couleur_texte, ha="left", va="bottom")
+
+
+def afficher_graphique(fig):
+    """Image à taille fixe : st.pyplot recadrerait la figure et réduirait le texte."""
+    tampon = io.BytesIO()
+    fig.savefig(tampon, format="png", dpi=200)
+    plt.close(fig)
+    st.image(tampon, width="stretch")
+
+
+def fr(nombre, decimales=1, signe=False):
+    """Nombre au format français : virgule décimale, espace pour les milliers."""
+    texte = f"{nombre:{'+' if signe else ''},.{decimales}f}"
+    return texte.replace(",", " ").replace(".", ",")
+
+
+def euros(ecart_cts, volume):
+    # D-09 : écart en € = écart en cts/L × volume en litres / 100
+    montant = abs(ecart_cts) * volume / 100
+    # Centimes utiles pour 100 L, inutiles pour des milliers de litres
+    return f"{fr(montant, 2 if montant < 100 else 0)} € pour {fr(volume, 0)} L"
 
 
 prix_hebdo = charger_prix_hebdo()
-st.title("Prix du gazole en Île-de-France")
 
 # --- Filtres dans la barre latérale (TB-02) ---
 st.sidebar.header("Filtres")
@@ -82,8 +163,14 @@ tous_les_departements = sorted(prix_hebdo["departement"].astype(str).unique())
 departements_choisis = st.sidebar.multiselect(
     "Départements", tous_les_departements, default=tous_les_departements
 )
+volume = st.sidebar.number_input(
+    "Volume pour les montants en € (L)",
+    min_value=1,
+    value=100,
+    step=100,
+    help="100 L par défaut (D-09). Saisir par exemple la consommation annuelle d'un camion.",
+)
 
-# Pendant que l'utilisateur clique, la période n'a qu'une date : on attend la seconde
 if len(periode) != 2:
     st.info("Choisis une date de début et une date de fin.")
     st.stop()
@@ -97,158 +184,263 @@ prix_filtre = prix_hebdo[
     & (prix_hebdo["semaine"] <= fin)
     & (prix_hebdo["departement"].astype(str).isin(departements_choisis))
 ]
-st.caption(
-    f"Période : du {debut:%d/%m/%Y} au {fin:%d/%m/%Y} · "
-    f"{len(prix_filtre)} lignes (station × semaine) après filtres"
-)
-
-# --- Indicateurs clés (TB-01) ---
 if prix_filtre.empty:
-    st.warning("Aucune donnée pour ces filtres.")
+    st.warning(
+        "Aucune donnée pour ces filtres. Les prix sont regroupés par semaine, datée du "
+        "dimanche : la période doit contenir au moins un dimanche."
+    )
     st.stop()
 
-departements_tuple = tuple(departements_choisis)
-commune_moins_chere = kpi_commune_la_moins_chere(debut, fin, departements_tuple)
+# --- Calculs ---
+par_departement = prix_median_par_departement(prix_filtre).sort_values("prix_median")
+moins_cher = par_departement.iloc[0]
+plus_cher = par_departement.iloc[-1]
 
-# Écart autoroute : interprété seulement avec assez de stations d'autoroute (D-19)
 stations_sans_n = exclure_stations_n(prix_filtre)
-nb_stations_a = stations_sans_n.loc[
-    stations_sans_n["implantation"] == "A", "id_station"
-].nunique()
-nb_stations_r = stations_sans_n.loc[
-    stations_sans_n["implantation"] == "R", "id_station"
-].nunique()
-if nb_stations_a >= SEUIL_STATIONS_A and nb_stations_r > 0:
+nb_stations_a = stations_sans_n.loc[stations_sans_n["implantation"] == "A", "id_station"].nunique()
+nb_stations_r = stations_sans_n.loc[stations_sans_n["implantation"] == "R", "id_station"].nunique()
+autoroute_ok = nb_stations_a >= SEUIL_STATIONS_A and nb_stations_r > 0
+if autoroute_ok:
     ecart_hebdo = ecart_autoroute_hebdo(prix_filtre)
-    texte_autoroute = f"{ecart_hebdo['ecart_cts'].median():+.1f} cts/L"
-    euros_100l = ecart_hebdo["ecart_euros_100l"].median()
-    aide_autoroute = (
-        f"Médiane de l'écart autoroute moins route, sur {nb_stations_a} stations "
-        "d'autoroute (stations N exclues, ANO-14). "
-        f"Soit {euros_100l:+.1f} € pour 100 L de gazole (D-09)."
-    )
-else:
-    texte_autoroute = "—"
-    aide_autoroute = (
-        f"{nb_stations_a} station(s) d'autoroute dans la sélection : "
-        f"il en faut au moins {SEUIL_STATIONS_A} pour interpréter l'écart (D-19)."
-    )
+    surcout_cts = ecart_hebdo["ecart_cts"].median()
 
-# Semaine de plus forte hausse du prix médian dans la période choisie (QA-4.2)
 mediane = prix_median_hebdo(prix_filtre).sort_values("semaine")
-extremes = variations_hebdo_extremes(mediane, evenements_remise_2022(), nb_extremes=1)
-if extremes.empty:
-    texte_hausse = "—"
-    detail_hausse = None
-    aide_hausse = "Il faut au moins deux semaines pour calculer une variation."
-else:
-    # Les hausses viennent avant les baisses : la première ligne est la plus forte hausse
-    hausse = extremes.iloc[0]
-    texte_hausse = f"{hausse['variation_cts']:+.1f} cts/L"
-    detail_hausse = f"semaine finissant le {hausse['semaine']:%d/%m/%Y}"
-    aide_hausse = "Plus forte hausse du prix médian d'une semaine à l'autre."
-    if hausse["evenement_coincident"]:
-        aide_hausse += f" Coïncide avec : {hausse['evenement_coincident']} (sans prouver un lien)."
-    if hausse["peu_de_stations"]:
-        aide_hausse += " Semaine avec peu de stations : à lire avec prudence."
+evenements = evenements_remise_2022()
+extremes = variations_hebdo_extremes(mediane, evenements, nb_extremes=1)
 
-col1, col2, col3 = st.columns([2, 1, 1])
-if commune_moins_chere is None:
-    col1.metric("Commune la moins chère", "—")
-else:
-    col1.metric(
-        "Commune la moins chère",
-        commune_moins_chere["ville"],
-        f"{commune_moins_chere['ecart_med_reg_cts']:+.1f} cts/L vs médiane de la sélection",
-        delta_color="off",
-        help=(
-            f"{commune_moins_chere['ville']} : prix médian sur "
-            f"{commune_moins_chere['nb_stations']} stations. "
-            "Seules les communes d'au moins 5 stations sont classées (D-08)."
-        ),
+# --- En-tête et synthèse ---
+st.title("Prix du gazole en Île-de-France")
+if len(par_departement) > 1 and autoroute_ok:
+    synthese = (
+        f"Le lieu pèse plus que le moment : {fr(plus_cher['ecart_cts'])} cts/L entre "
+        f"départements, {fr(surcout_cts, signe=True)} cts/L sur autoroute, "
+        "aucun mois ni jour fiable sur 2021-2023."
     )
-col2.metric("Surcoût autoroute", texte_autoroute, help=aide_autoroute)
-col3.metric(
-    "Plus forte hausse hebdomadaire",
-    texte_hausse,
-    detail_hausse,
-    delta_color="off",
-    help=aide_hausse,
+else:
+    synthese = "Aucun mois ni jour de la semaine ne se détache de façon fiable sur 2021-2023."
+st.info(f"**À retenir :** {synthese}")
+st.sidebar.caption(
+    "Filtre par semaines entières, datées du dimanche : "
+    f"du {prix_filtre['semaine'].min():%d/%m/%Y} au {prix_filtre['semaine'].max():%d/%m/%Y} · "
+    f"{len(departements_choisis)} département(s) · "
+    f"{prix_filtre['id_station'].nunique()} stations"
 )
 
-st.info(
-    "Sur 2021-2023, aucun mois ni jour de la semaine ne se détache de façon fiable : "
-    "seuls avril (toujours sous la médiane de l'année) et octobre (toujours au-dessus) "
-    "gardent le même sens, et trois années ne suffisent pas pour parler de saisonnalité. "
-    "Les écarts entre jours de la semaine sont de l'ordre de la précision des prix "
-    "publiés (H-4, QA-2.2, QA-2.3)."
+# --- Bandeau de KPI : une carte par question (TB-01) ---
+col_ou, col_auto, col_quand, col_evol = st.columns(4)
+
+if len(par_departement) > 1:
+    carte_kpi(
+        col_ou,
+        "OÙ · département le moins cher",
+        f"{moins_cher['departement']}",
+        [
+            f"{fr(plus_cher['ecart_cts'])} cts/L de moins que le {plus_cher['departement']}",
+            f"soit {euros(plus_cher['ecart_cts'], volume)} d'économie",
+            f"{moins_cher['nb_stations']} stations",
+        ],
+    )
+else:
+    carte_kpi(
+        col_ou,
+        "OÙ · prix médian du département",
+        f"{fr(moins_cher['prix_median'], 3)} €/L",
+        [f"{moins_cher['nb_stations']} stations", "Choisir plusieurs départements pour comparer"],
+    )
+
+if autoroute_ok:
+    carte_kpi(
+        col_auto,
+        "AUTOROUTE · surcoût médian",
+        f"{fr(surcout_cts, signe=True)} cts/L",
+        [
+            f"soit {euros(surcout_cts, volume)} de " + ("surcoût" if surcout_cts > 0 else "moins"),
+            # Q-05 : nombre de stations de chaque groupe, semaine par semaine
+            (
+                f"{ecart_hebdo['nb_a'].min():.0f}–{ecart_hebdo['nb_a'].max():.0f} stations A, "
+                f"{ecart_hebdo['nb_r'].min():.0f}–{ecart_hebdo['nb_r'].max():.0f} R / sem."
+            ),
+            (
+                f"positif {(ecart_hebdo['ecart_cts'] > 0).sum()} semaine(s) "
+                f"sur {ecart_hebdo['ecart_cts'].notna().sum()}"
+            ),
+        ],
+    )
+else:
+    carte_kpi(
+        col_auto,
+        "AUTOROUTE · surcoût médian",
+        "—",
+        [f"{nb_stations_a} station(s) A : il en faut {SEUIL_STATIONS_A} (D-19)"],
+    )
+
+carte_kpi(
+    col_quand,
+    "QUAND · constat 2021-2023",
+    "Aucun fiable",
+    [
+        "Mois : établi hors filtres (H-4)",
+        "Jours : ±0,3 ct/L (QA-2.3)",
+    ],
 )
+
+if extremes.empty:
+    carte_kpi(col_evol, "ÉVOLUTION · variations extrêmes", "—", ["Il faut au moins deux semaines."])
+else:
+    hausse = extremes[extremes["type"] == "hausse"].iloc[0]
+    baisse = extremes[extremes["type"] == "baisse"].iloc[0]
+    # Sur une période courte, la « plus forte hausse » peut être une baisse (ou
+    # l'inverse) : on n'affiche que les vraies hausses (> 0) et les vraies baisses (< 0)
+    if hausse["variation_cts"] > 0:
+        texte_hausse = fr(hausse["variation_cts"], signe=True)
+        date_hausse = f"{hausse['semaine']:%d/%m/%y}"
+    else:
+        texte_hausse, date_hausse = "—", "aucune hausse"
+    if baisse["variation_cts"] < 0:
+        texte_baisse = fr(baisse["variation_cts"], signe=True)
+        date_baisse = f"{baisse['semaine']:%d/%m/%y}"
+        evenement_baisse = baisse["evenement_coincident"] or ""
+    else:
+        texte_baisse, date_baisse, evenement_baisse = "—", "aucune baisse", ""
+    carte_kpi(
+        col_evol,
+        "ÉVOLUTION · hausse / baisse max",
+        f"{texte_hausse} / {texte_baisse}",
+        [
+            # Les semaines sont datées du dimanche qui les termine
+            f"cts/L · sem. au {date_hausse} / {date_baisse}",
+            evenement_baisse,
+        ],
+    )
 
 # --- Graphiques (TB-03, TB-04) ---
-SOURCE = (
-    "Source : ministère de l'Économie, prix des carburants (historique annuel mis à jour "
-    f"le 18/04/2024), Licence Ouverte Etalab 2.0. Données téléchargées le {DATE_TELECHARGEMENT}."
-)
 couleur = sns.color_palette("viridis", 3)[1]
+col_g1, col_g2 = st.columns(2)
 
-# Vue d'évolution : prix médian hebdomadaire de la sélection
-evolution = prix_median_hebdo(prix_filtre).sort_values("semaine")
-premier = evolution["prix_median"].iloc[0]
-dernier = evolution["prix_median"].iloc[-1]
-fig, ax = plt.subplots(figsize=(10, 4))
-sns.lineplot(data=evolution, x="semaine", y="prix_median", color=couleur, ax=ax)
-ax.set_title(
-    f"Le prix médian du gazole passe de {premier:.2f} à {dernier:.2f} €/L sur la période"
-)
-ax.set_xlabel("Semaine")
-ax.set_ylabel("Prix médian (€/L)")
-st.pyplot(fig)
-plt.close(fig)
-st.caption(SOURCE)
-
-# Vue de comparaison : prix médian par département
-par_departement = prix_median_par_departement(prix_filtre).sort_values("prix_median")
-if len(par_departement) > 1:
-    plus_cher = par_departement.iloc[-1]
-    titre = (
-        f"Le {plus_cher['departement']} est le département le plus cher, "
-        f"{plus_cher['ecart_cts']:.1f} cts/L au-dessus du moins cher"
+with col_g1:
+    fig, ax = plt.subplots(figsize=HAUTEUR_GRAPHIQUE)
+    sns.lineplot(data=mediane, x="semaine", y="prix_median", color=couleur, ax=ax)
+    for date_effet in evenements["date_effet"]:
+        if debut <= date_effet <= fin:
+            ax.axvline(date_effet, color="grey", linestyle="--", linewidth=0.8)
+    pic = mediane.loc[mediane["prix_median"].idxmax()]
+    # TB-04 : le titre énonce le constat, recalculé selon les filtres
+    ax.set_title(
+        f"De {fr(mediane['prix_median'].iloc[0], 2)} à "
+        f"{fr(mediane['prix_median'].iloc[-1], 2)} €/L, pic à {fr(pic['prix_median'], 2)} €/L "
+        f"le {pic['semaine']:%d/%m/%y}",
+        fontsize=10,
     )
-else:
-    titre = f"Prix médian du gazole dans le département {par_departement.iloc[0]['departement']}"
-fig, ax = plt.subplots(figsize=(10, 4))
-sns.barplot(data=par_departement, x="departement", y="prix_median", color=couleur, ax=ax)
-ax.bar_label(ax.containers[0], fmt="%.3f")
-ax.set_title(titre)
-ax.set_xlabel("Département")
-ax.set_ylabel("Prix médian (€/L)")
-st.pyplot(fig)
-plt.close(fig)
-st.caption(SOURCE)
+    ax.set_xlabel("Semaine · tirets : changements de la remise, inclus dans les prix (H-3)")
+    ax.set_ylabel("Prix médian (€/L)")
+    ax.xaxis.set_major_formatter(mdates.DateFormatter("%m/%y"))
+    style_graphique(fig, ax, SOURCE_GRAPHIQUE)
+    afficher_graphique(fig)
 
-# --- Export des données filtrées (TB-08) ---
-st.download_button(
-    "Télécharger les données filtrées (CSV)",
+with col_g2:
+    if autoroute_ok:
+        par_trimestre = ecart_autoroute_par_periode(ecart_hebdo, "trimestre")
+        par_trimestre["periode"] = (
+            "T" + par_trimestre["trimestre"].astype(str)
+            + " " + par_trimestre["annee"].astype(str).str[2:]
+        )
+        fig, ax = plt.subplots(figsize=HAUTEUR_GRAPHIQUE)
+        sns.barplot(data=par_trimestre, x="periode", y="ecart_cts", color=couleur, ax=ax)
+        ax.axhline(0, color="grey", linewidth=0.8)
+        nb_positifs = (par_trimestre["ecart_cts"] > 0).sum()
+        ax.set_title(
+            f"Autoroute plus chère {nb_positifs} trimestre(s) sur {len(par_trimestre)} "
+            f"({fr(par_trimestre['ecart_cts'].min())} à "
+            f"{fr(par_trimestre['ecart_cts'].max())} cts/L)",
+            fontsize=10,
+        )
+        ax.set_xlabel(
+            f"Trimestre (≥ {par_trimestre['nb_a_min'].min():.0f} stations d'autoroute "
+            "chaque semaine)"
+        )
+        ax.set_ylabel("Écart A − R (cts/L)")
+        style_graphique(fig, ax, SOURCE_GRAPHIQUE)
+        # 12 trimestres sur une demi-page : libellés un peu plus petits pour ne pas se chevaucher
+        ax.tick_params(axis="x", labelsize=7.5)
+        afficher_graphique(fig)
+    else:
+        st.info("Pas assez de stations d'autoroute dans la sélection pour tracer l'écart (D-19).")
+
+# --- Tableaux : communes et départements (QA-1.1, QA-1.2, QA-3.3) ---
+col_t1, col_t2 = st.columns(2)
+
+with col_t1:
+    communes = classement_communes(debut, fin, tuple(departements_choisis))
+    st.caption(f"**Communes** (au moins 5 stations, D-08) · {len(communes)} classées")
+    moins_cheres = communes.head(NB_COMMUNES).reset_index(drop=True)
+    plus_cheres = communes.tail(NB_COMMUNES).iloc[::-1].reset_index(drop=True)
+    classement = pd.DataFrame({
+        "Moins chères": moins_cheres["ville"],
+        "€/L ": moins_cheres["prix_median"].map(lambda prix: fr(prix, 3)),
+        "Plus chères": plus_cheres["ville"],
+        "€/L": plus_cheres["prix_median"].map(lambda prix: fr(prix, 3)),
+    })
+    st.dataframe(classement, hide_index=True, width="stretch", row_height=HAUTEUR_LIGNE)
+
+
+with col_t2:
+    st.caption("**Départements** · écart au moins cher, surcoût autoroute si ≥ 5 stations A (D-19)")
+    autoroute_dep = ecart_autoroute_par_departement(prix_filtre, SEUIL_STATIONS_A)
+    tableau = par_departement[["departement", "prix_median", "ecart_cts", "nb_stations"]].copy()
+    tableau["departement"] = tableau["departement"].astype(str)
+    if not autoroute_dep.empty:
+        autoroute_dep["departement"] = autoroute_dep["departement"].astype(str)
+        # D-19 : l'écart n'est affiché que pour les départements d'au moins 5 stations A
+        autoroute_dep["surcout_a"] = autoroute_dep["ecart_cts"].where(autoroute_dep["interprete"])
+        tableau = tableau.merge(
+            autoroute_dep[["departement", "surcout_a", "nb_stations_a"]],
+            on="departement",
+            how="left",
+        )
+    # Mise en forme française ; « — » quand l'écart autoroute n'est pas interprétable (D-19)
+    tableau["prix_median"] = tableau["prix_median"].map(lambda prix: fr(prix, 3))
+    tableau["ecart_cts"] = tableau["ecart_cts"].map(fr)
+    if "surcout_a" in tableau:
+        tableau["surcout_a"] = tableau["surcout_a"].map(
+            lambda ecart: fr(ecart, signe=True) if pd.notna(ecart) else "—"
+        )
+        tableau["nb_stations_a"] = tableau["nb_stations_a"].fillna(0).astype(int)
+    st.dataframe(
+        tableau.rename(columns={
+            "departement": "Dépt",
+            "prix_median": "€/L",
+            "ecart_cts": "Écart (cts)",
+            "nb_stations": "Stations",
+            "surcout_a": "Autoroute (cts)",
+            "nb_stations_a": "Stations A",
+        }),
+        hide_index=True,
+        width="stretch",
+        row_height=HAUTEUR_LIGNE,
+    )
+
+# --- Pied de page : limites visibles (TB-05), source (CDC §13), export (TB-08) ---
+col_p1, col_p2, col_p3 = st.columns([6, 1, 1], vertical_alignment="center")
+col_p1.caption(
+    "⚠️ **Limites** : stations fermées sans ville (ANO-13) ; prix 2021 remis à l'échelle "
+    "(ANO-06) ; remise à la pompe en 2022 ; stations N exclues de l'écart autoroute (ANO-14) ; "
+    "une coïncidence avec un événement ne prouve pas un lien de cause."
+)
+with col_p2.popover("Détails", width="stretch"):
+    st.markdown(
+        "- **Stations fermées (ANO-13)** : l'historique contient des stations absentes "
+        "du flux actuel, donc sans description complète (ville notamment).\n"
+        "- **Échelle des prix 2021 (ANO-06)** : remise à l'échelle avant calcul.\n"
+        "- **Remise à la pompe 2022** : changements le 01/04, le 01/09 et le 16/11/2022, "
+        "fin le 01/01/2023 (info.gouv.fr). Les autres variations ne sont que des "
+        "coïncidences datées.\n"
+        "- **Stations N** exclues du calcul autoroute (ANO-14).\n\n"
+        f"{SOURCE}."
+    )
+col_p3.download_button(
+    "Export CSV",
     data=prix_filtre.to_csv(index=False).encode("utf-8"),
     file_name="prix_gazole_idf_filtre.csv",
     mime="text/csv",
-)
-
-# --- Limites des données (TB-05) ---
-st.warning(
-    "**Limites à connaître avant de lire les chiffres**\n\n"
-    "- **Stations fermées (ANO-13)** : l'historique contient des stations absentes "
-    "du flux actuel, donc sans description complète (ville notamment).\n"
-    "- **Échelle des prix 2021 (ANO-06)** : les prix de 2021 ont une échelle différente "
-    "de celle de 2022 et 2023 et ont été remis à l'échelle avant calcul.\n"
-    "- **Remise à la pompe 2022** : elle a changé le 01/04, le 01/09 et le 16/11/2022, "
-    "puis pris fin le 01/01/2023. Les variations de prix de 2022 coïncident avec ces "
-    "dates, sans qu'on puisse en tirer un lien de cause à effet."
-)
-
-# --- Source des données (TB-04) ---
-st.caption(
-    "Source : ministère de l'Économie, prix des carburants (historique annuel 2021 à 2023, "
-    "mis à jour le 18/04/2024, et flux v2), Licence Ouverte Etalab 2.0. "
-    f"Téléchargé le {DATE_TELECHARGEMENT}."
+    width="stretch",
 )

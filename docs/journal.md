@@ -2,26 +2,24 @@
 
 _Mis à jour par le chef de projet au début de chaque semaine école et après chaque point à distance. 15 lignes maximum._
 
-- **Semaine / jalon** : S47 · J3 Construction (16 → 20/11) · tag attendu : `v0.3`
-- **Tags** : `v0.1` et `v0.2` posés le 16/11 en retard (D-14)
-- **Prochaine échéance** : `v0.3` : statistiques consolidées, H-1 à H-3 testées, tableau de bord bêta ; puis PC3 (30/11 → 04/12)
+- **Semaine / jalon** : S50 · J4 Livraison · soutenance le 11/12 au plus tard · tag attendu : `v1.0`
+- **Tags** : `v0.1` et `v0.2` posés le 16/11 en retard (D-14) ; `v0.3` posé le 05/12 sur `48390a7`, sans le tableau de bord bêta (D-25)
+- **Prochaine échéance** : `v1.0` : tableau de bord, README final, recommandations, soutenance (L4) et post-mortem (L5)
 - **Périmètre retenu** : Île-de-France, 2021-2023, gazole (D-06, D-07)
-- **Questions analytiques** : v1 validée par le commanditaire le 28/10 (Q-05) ; hypothèses H-1 à H-3 formulées (#25)
+- **Questions analytiques** : v1 validée par le commanditaire le 28/10 (Q-05) ; H-1 à H-4 testées dans `03_analyse` (#44)
 
 **Rôles cette semaine**
 
-**Rôles cette semaine**
+| Membre             | GitHub          | Rôle (S50)              | Issues                   |
+| ------------------ | --------------- | ----------------------- | ------------------------ |
+| Noé Chauvin        | @NoeChv-n       | Chef de projet (fixe)   | #46, #47, #57, #59 à #61 |
+| Thikana Mageswaran | @Thikana17      | Responsable restitution | #58, #59 à #61           |
+| Samuel Sanvee      | @Samolo007      | Responsable données     | #45, #59 à #61           |
+| Hafsa Aboulfaid    | @aboulfaidhafsa | Responsable dépôt       | #56, #59 à #61           |
 
-| Membre             | GitHub          | Rôle (S47)              | Issues        |
-| ------------------ | --------------- | ----------------------- | ------------- |
-| Noé Chauvin        | @NoeChv-n       | Chef de projet (fixe)   | #44, #46, #47 |
-| Thikana Mageswaran | @Thikana17      | Responsable données     | #41           |
-| Samuel Sanvee      | @Samolo007      | Responsable dépôt       | #43, #45      |
-| Hafsa Aboulfaid    | @aboulfaidhafsa | Responsable restitution | #42           |
-
-**Fait** : flux v2 et historique 2023 explorés (#22, #21) ; premiers indicateurs (#23) ; nettoyage des stations (#27) ; ANO-02/03 et ANO-10 à 14 documentées
-**En cours** : nettoyage de l'historique (#26) ; outil de tableau de bord (#24) ; jointure (#35)
-**Bloquants** : #26 conditionne #35, les tests d'hypothèses et le tableau de bord ; dates de la remise 2022 à sourcer (H-3) ; D-03, D-12, D-13 à valider
+**Fait** : jointure (#35) ; H-1 à H-3 testées (#41, #42, #43) ; `03_analyse` exécutable de bout en bout (#44) ; `v0.3` posé (#46) ; tableau de bord bêta fusionné le 06/12 (#45, PR #63 et #66)
+**En cours** : chocs de 2022 (#56) ; recommandations (#57) ; README (#58) ; soutenance (#59)
+**Bloquants** : tableau de bord absent de `v0.3` (fusionné après le tag, D-25) ; D-19 à D-25 à valider (#47)
 
 ---
 
@@ -46,6 +44,13 @@ _Les plus récentes en haut. Format produit par le LLM avec le mot « clôture �
 - **Anomalies** : aucune
 - **Bloquant / question** : rôles S49 à confirmer ; test sur clone vide à faire après la fusion de #45
 - **Prochaine étape** : pousser la branche docs/58-readme-reproductibilite et ouvrir la PR avec Closes #58
+### 2026-12-06 · Noé · Chef de projet · Issue #46
+- **Fait** : tag `v0.3` posé et poussé sur `48390a7` (merge de la PR #55) ; `test.ipynb` supprimé (hors D-12, accord de Samuel) ; niveau de titre d'ANO-17 corrigé ; état actuel du journal passé en S50 / J4
+- **Décisions** : D-25 (pose tardive de `v0.3`, proposée) → déjà dans decisions.md, à valider en équipe
+- **Anomalies** : ANO-17 modifiée (niveau de titre uniquement)
+- **Bloquant / question** : J3 partiellement tenu : le tableau de bord bêta (#45) n'est pas dans `v0.3`
+- **Prochaine étape** : faire approuver la PR #62 par Samuel, puis faire valider D-19 à D-25 en équipe (#47)
+
 ### 2026-12-06 · Samuel · Responsable dépôt · Issue #45
 - **Fait** : corrections de la revue du 05/12 : retrait de 3 notebooks ajoutés par erreur (git revert), seuil de 5 stations d'autoroute pour le surcoût (D-19), libellé de l'écart de la commune
 - **Décisions** : seuil D-19 appliqué à la sélection entière et non par département → à reporter dans decisions.md si l'équipe valide
