@@ -30,16 +30,56 @@ Toute modification ultérieure des questions est soumise par écrit au commandit
   - https://donnees.roulez-eco.fr/opendata/annee/2021 (idem 2022, 2023)
   - https://www.data.gouv.fr/api/1/datasets/r/edd67f5b-46d0-4663-9de9-e5db1c880160
 - **Date de téléchargement** : 2026-10-28
-- **Dernière mise à jour des données (producteur)** : à compléter (issue #6)
+- **Dernière mise à jour des données (producteur)** : 18/04/2024 (en-tête HTTP des fichiers annuels 2021 à 2023)
 - **Périmètre retenu** : Île-de-France, 2021 à 2023, gazole, validé par le commanditaire le 28/10/2026 (D-06, D-07, Q-06)
 
 ## Installation
-À compléter une fois `requirements.txt` créé.
+Prérequis : Python 3.11 ou plus, Git.
+
+```
+git clone https://github.com/NoeChv-n/projet1-groupe1.git
+cd projet1-groupe1
+python -m venv .venv
+```
+
+Activer l'environnement, selon votre terminal :
+
+| Terminal | Commande |
+|---|---|
+| Invite de commandes Windows (`cmd`) | `.venv\Scripts\activate` |
+| PowerShell | `.venv\Scripts\Activate.ps1` |
+| Git Bash (Windows) | `source .venv/Scripts/activate` |
+| macOS et Linux | `source .venv/bin/activate` |
+
+`(.venv)` apparaît alors au début de la ligne. À refaire à chaque nouveau terminal. Puis :
+
+```
+pip install -r requirements.txt
+```
+
+Toutes les commandes suivantes se lancent depuis la racine du dépôt, avec le `.venv` activé.
+Dans VS Code, choisir le noyau des notebooks : Select Kernel > Python Environments > .venv
 
 ## Reproduire l'analyse
-1. Télécharger les données : `python src/download.py` (à confirmer)
-2. Exécuter `notebooks/01_exploration_historique.ipynb`
-3. Lancer le tableau de bord : `streamlit run app/dashboard.py`
+
+Les notebooks `01_*` sont facultatifs. `01_exploration_stations.ipynb` lit le fichier `data/raw/PrixCarburants_annuel_2021.xml`, qui n'est pas produit par `src/download.py` : il faut d'abord décompresser `data/raw/historique_2021.zip` dans `data/raw/`. À corriger : lire le zip directement ou extraire le fichier dans `download.py`.
+
+Depuis la racine du projet, installez les dépendances (`pip install -r requirements.txt`), puis suivez le tableau ci-dessous dans l'ordre, de l'étape 1 à l'étape 6.
+
+Ordre d'exécution (D-12). Chaque notebook : Restart + Run All.
+
+| Étape | Commande / notebook | Fichier produit |
+|---|---|---|
+| 1 | `python src/download.py` | `data/raw/historique_2021.zip` à `2023.zip`, `data/raw/flux_v2.csv` |
+| 2 | `notebooks/02_nettoyage_historique.ipynb` | `data/processed/historique_gazole_idf.parquet` |
+| 3 | `notebooks/02_nettoyage_stations.ipynb` | `data/processed/stations_idf.parquet` |
+| 4 | `notebooks/02_jointure.ipynb` | `data/processed/historique_joint_idf.parquet` |
+| 5 | `notebooks/03_analyse.ipynb` | 4 graphiques dans `figures/` |
+| 6 | `streamlit run app/dashboard.py` | tableau de bord dans le navigateur |
+
+### Écarts par rapport à l'annexe B du CDC
+- `notebooks/` : plusieurs notebooks au lieu d'un seul `01_exploration.ipynb`, un propriétaire par fichier (D-12).
+- `figures/` : graphiques des hypothèses H-1 à H-4, produits par `03_analyse` et versionnés (D-23).
 
 ## Résultats principaux
 À compléter en fin de projet (3 à 5 constats).
@@ -48,10 +88,11 @@ Toute modification ultérieure des questions est soumise par écrit au commandit
 À compléter au fil de l'analyse.
 
 ## Équipe
+Les rôles tournent chaque semaine (sauf chef de projet) ; l'historique est dans `docs/journal.md`.
 
-| Membre | GitHub | Rôle (S44) |
+| Membre | GitHub | Rôle (S47) |
 |---|---|---|
 | Noé Chauvin | @NoeChv-n | Chef de projet (fixe) |
-| Thikana Mageswaran | @Thikana17 | Responsable dépôt (relectures, tag v0.1) |
-| Samuel Sanvee | @Samolo007 | Responsable restitution |
-| Hafsa Aboulfaid | @aboulfaidhafsa | Responsable données |
+| Thikana Mageswaran | @Thikana17 | Responsable données |
+| Samuel Sanvee | @Samolo007 | Responsable dépôt |
+| Hafsa Aboulfaid | @aboulfaidhafsa | Responsable restitution |
