@@ -30,7 +30,7 @@ Toute modification ultérieure des questions est soumise par écrit au commandit
   - https://donnees.roulez-eco.fr/opendata/annee/2021 (idem 2022, 2023)
   - https://www.data.gouv.fr/api/1/datasets/r/edd67f5b-46d0-4663-9de9-e5db1c880160
 - **Date de téléchargement** : 2026-10-28
-- **Dernière mise à jour des données (producteur)** : - **Dernière mise à jour des données (producteur)** : 18/04/2024 (en-tête HTTP des fichiers annuels 2021 à 2023)
+- **Dernière mise à jour des données (producteur)** : 18/04/2024 (en-tête HTTP des fichiers annuels 2021 à 2023)
 - **Périmètre retenu** : Île-de-France, 2021 à 2023, gazole, validé par le commanditaire le 28/10/2026 (D-06, D-07, Q-06)
 
 ## Installation
@@ -61,10 +61,10 @@ Toutes les commandes suivantes se lancent depuis la racine du dépôt, avec le `
 Dans VS Code, choisir le noyau des notebooks : Select Kernel > Python Environments > .venv
 
 ## Reproduire l'analyse
-1. Télécharger les données : `python src/download.py` 
-2. Exécuter `notebooks/01_exploration_historique.ipynb`
 
 Les notebooks `01_*` sont facultatifs. `01_exploration_stations.ipynb` lit le fichier `data/raw/PrixCarburants_annuel_2021.xml`, qui n'est pas produit par `src/download.py` : il faut d'abord décompresser `data/raw/historique_2021.zip` dans `data/raw/`. À corriger : lire le zip directement ou extraire le fichier dans `download.py`.
+
+Depuis la racine du projet, installez les dépendances (`pip install -r requirements.txt`), puis suivez le tableau ci-dessous dans l'ordre, de l'étape 1 à l'étape 6.
 
 Ordre d'exécution (D-12). Chaque notebook : Restart + Run All.
 
@@ -77,13 +77,9 @@ Ordre d'exécution (D-12). Chaque notebook : Restart + Run All.
 | 5 | `notebooks/03_analyse.ipynb` | 4 graphiques dans `figures/` |
 | 6 | `streamlit run app/dashboard.py` | tableau de bord dans le navigateur |
 
-Les notebooks `01_*` (exploration) sont facultatifs : ils ne produisent aucun fichier utilisé ensuite.
-
 ### Écarts par rapport à l'annexe B du CDC
 - `notebooks/` : plusieurs notebooks au lieu d'un seul `01_exploration.ipynb`, un propriétaire par fichier (D-12).
 - `figures/` : graphiques des hypothèses H-1 à H-4, produits par `03_analyse` et versionnés (D-23).
-
-3. Lancer le tableau de bord : `streamlit run app/dashboard.py`
 
 ## Résultats principaux
 À compléter en fin de projet (3 à 5 constats).
