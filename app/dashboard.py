@@ -16,6 +16,7 @@ from src.indicators import (
     ecart_autoroute_hebdo,
     ecart_autoroute_par_departement,
     ecart_autoroute_par_periode,
+    evenements_chocs_2022,
     evenements_remise_2022,
     exclure_stations_n,
     prix_hebdo_par_station,
@@ -381,22 +382,87 @@ else:
     st.info("Pas assez de stations d'autoroute dans la sélection pour tracer l'écart (D-19).")
 
 # --- Choc : évolution hebdomadaire des prix (TB-04) ---
+# Dates et sources viennent de src/indicators.py : aucune date n'est écrite ici
+chocs = evenements_chocs_2022()
+# Les changements de remise de l'État y figurent comme des événements d'un jour :
+# on les retire et on les remplace par de vraies périodes
+chocs = chocs[~chocs["evenement"].str.startswith("[Remise État]")]
+
+periodes_etat = []
+for i in range(len(evenements) - 1):
+    ligne = evenements.iloc[i]
+    suivante = evenements.iloc[i + 1]
+    # Une remise dure jusqu'au jour qui précède le changement suivant
+    periodes_etat.append({
+        "date_debut": ligne["date_effet"],
+        "date_fin": suivante["date_effet"] - pd.Timedelta(days=1),
+        "evenement": f"[Remise État] {ligne['remise_apres_cts']} cts/L TTC",
+        "source": ligne["source"],
+    })
+periodes = pd.concat([chocs, pd.DataFrame(periodes_etat)], ignore_index=True)
+
+# On ne garde que les périodes qui touchent la période filtrée
+periodes = periodes[(periodes["date_fin"] >= debut) & (periodes["date_debut"] <= fin)]
+periodes = periodes.sort_values(["date_debut", "date_fin", "evenement"]).reset_index(drop=True)
+periodes["numero"] = periodes.index + 1
+# La catégorie est le mot entre crochets au début du libellé
+periodes["categorie"] = periodes["evenement"].str.split("]").str[0].str.strip("[")
+
+categories = sorted(periodes["categorie"].unique())
+# cividis est lisible en cas de daltonisme ; on écarte son jaune, trop pâle sur fond blanc
+couleurs = sns.color_palette("cividis", len(categories) + 2)[: len(categories)]
+palette = dict(zip(categories, couleurs))
+
 fig, ax = plt.subplots(figsize=TAILLE_COURBE)
 sns.lineplot(data=mediane, x="semaine", y="prix_median", color=couleur, ax=ax)
-for date_effet in evenements["date_effet"]:
-    if debut <= date_effet <= fin:
-        ax.axvline(date_effet, color="grey", linestyle="--", linewidth=0.8)
-# TB-04 : le titre énonce le constat, recalculé selon les filtres
+bas, haut = ax.get_ylim()
+pas = (haut - bas) * 0.06
+deja_legendees = set()
+for _, periode in periodes.iterrows():
+    categorie = periode["categorie"]
+    # Une seule entrée de légende par catégorie
+    etiquette = categorie if categorie not in deja_legendees else "_nolegend_"
+    deja_legendees.add(categorie)
+    if periode["date_debut"] == periode["date_fin"]:
+        ax.axvline(periode["date_debut"], color=palette[categorie], linewidth=2, label=etiquette)
+        milieu = periode["date_debut"]
+    else:
+        ax.axvspan(
+            periode["date_debut"], periode["date_fin"],
+            color=palette[categorie], alpha=0.25, label=etiquette,
+        )
+        milieu = periode["date_debut"] + (periode["date_fin"] - periode["date_debut"]) / 2
+    # Le numéro évite de reposer sur la seule couleur (CDC §13) ; il est décalé
+    # d'un rang à l'autre pour que deux périodes voisines ne se superposent pas
+    ax.text(
+        milieu, haut - pas * (periode["numero"] % 3), str(periode["numero"]),
+        ha="center", va="top", fontsize=12, fontweight="bold", color="#111111",
+    )
+# Les bandes ne doivent pas élargir l'axe au-delà de la période filtrée
+ax.set_xlim(mediane["semaine"].min(), mediane["semaine"].max())
+if not periodes.empty:
+    ax.legend(loc="lower right", fontsize=11)
+
 ax.set_title(
     f"De {fr(mediane['prix_median'].iloc[0], 2)} à "
     f"{fr(mediane['prix_median'].iloc[-1], 2)} €/L, pic à {fr(pic['prix_median'], 2)} €/L "
     f"le {pic['semaine']:%d/%m/%y}"
 )
-ax.set_xlabel("Semaine · tirets : changements de la remise, inclus dans les prix (H-3)")
+ax.set_xlabel("Semaine · zones et traits colorés : événements numérotés sous le graphique")
 ax.set_ylabel("Prix médian (€/L)")
 ax.xaxis.set_major_formatter(mdates.DateFormatter("%m/%y"))
 style_graphique(fig, ax, SOURCE_GRAPHIQUE)
 afficher_graphique(fig)
+
+# Libellé et source cliquable de chaque période
+for _, periode in periodes.iterrows():
+    if periode["date_debut"] == periode["date_fin"]:
+        dates = f"{periode['date_debut']:%d/%m/%Y}"
+    else:
+        dates = f"{periode['date_debut']:%d/%m/%Y} → {periode['date_fin']:%d/%m/%Y}"
+    st.markdown(
+        f"{periode['numero']}. {dates} · {periode['evenement']} · [source]({periode['source']})"
+    )
 
 # --- Pied de page : limites visibles (TB-05), source (CDC §13), export (TB-08) ---
 col_p1, col_p2, col_p3 = st.columns([6, 1, 1], vertical_alignment="center")
