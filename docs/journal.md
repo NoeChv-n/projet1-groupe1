@@ -31,6 +31,19 @@ _Les plus récentes en haut. Format produit par le LLM avec le mot « clôture �
 > **Ce qu'il ne remplace pas** : les décisions vont dans `decisions.md`, les anomalies dans `anomalies.md`, les questions au commanditaire dans `questions.md`. Ici on **renvoie** vers ces fichiers, on ne recopie pas.
 > **Règles** : l'entrée de journal est commitée dans la même PR que le travail qu'elle décrit. En cas de conflit sur ce fichier, on garde les deux blocs.
 
+### 2026-12-06 · Thikana · Responsable données · Issue #58
+- **Fait** : test sur clone vide (installation, download.py, 4 notebooks, dashboard) ; README complété (activation du .venv par terminal, note sur 01_exploration_stations) ; fusion de la branche avec les commits de Noé.
+- **Décisions** : aucune
+- **Anomalies** : aucune dans les données ; écarts : 01_exploration_stations lit un XML 2021 extrait à la main ; dashboard ≈ 30 à 45 s sur Lenovo 16 Go (TB-06 non atteint), signalé à Noé (issue #45)
+- **Bloquant / question** : optimisation du dashboard et correction 01_exploration_stations ?
+- **Prochaine étape** : terminer la fusion, pousser, ouvrir la PR avec Closes #58
+
+### 2026-12-06 · Thikana · Responsable données · Issue #58
+- **Fait** : sections Données (date producteur), Installation, Reproduire l'analyse et Équipe rédigées dans le README
+- **Décisions** : aucune
+- **Anomalies** : aucune
+- **Bloquant / question** : rôles S49 à confirmer ; test sur clone vide à faire après la fusion de #45
+- **Prochaine étape** : pousser la branche docs/58-readme-reproductibilite et ouvrir la PR avec Closes #58
 ### 2026-12-06 · Noé · Chef de projet · Issue #46
 - **Fait** : tag `v0.3` posé et poussé sur `48390a7` (merge de la PR #55) ; `test.ipynb` supprimé (hors D-12, accord de Samuel) ; niveau de titre d'ANO-17 corrigé ; état actuel du journal passé en S50 / J4
 - **Décisions** : D-25 (pose tardive de `v0.3`, proposée) → déjà dans decisions.md, à valider en équipe
