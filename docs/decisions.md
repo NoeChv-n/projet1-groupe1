@@ -223,10 +223,8 @@
 - **Alternatives écartées** : attendre #45 (date de fusion inconnue le 05/12) ; déplacer `v0.3` sur `d74d32d` après coup (réécrit un tag publié) ; ne pas poser `v0.3` (exigence non remplie).
 - **Statut** : Proposée (Noé), à valider en équipe
 
-## D-26 · Borne de fin indicative pour les grèves des raffineries de 2022 (QA-4.3, #68)
+## D-26 · Fin des grèves des raffineries de l'automne 2022 : borne indicative au 2022-10-20
 
-- **Date** : 2026-12-10
-- **Décision** : dans `evenements_chocs_2022()`, la période des grèves des raffineries et tensions d'approvisionnement est fixée du `2022-09-27` au `2022-10-20` (`date_fin` indicative) avec le libellé `fin progressive, mi-octobre (date indicative)`, en attendant validation de l'équipe.
-- **Justification** : la fin des grèves des raffineries s'est étalée progressivement sans date unique certaine ; conserver une borne `date_fin` (`2022-10-20`) permet l'affichage d'une bande continue sur le tableau de bord et l'application de la règle D-22 pour QA-4.3, tout en signalant explicitement le caractère indicatif de la date de fin.
-- **Alternatives écartées** : laisser `date_fin` à `NaT` ou sans borne (empêcherait l'affichage d'une bande de période sur le dashboard ou le chevauchement D-22) ; retenir une date présentée comme exacte sans nuance (induirait une fausse précision).
-- **Statut** : Proposée (Hafsa, issue #68), à valider en équipe
+- **Contexte** : l'événement `[Tensions offre] Grèves des raffineries et pénuries de carburant` débute le `2022-09-27`, avec une sortie progressive des tensions autour de la mi-octobre 2022 sans date de fin unique figée.
+- **Décision** : fixer `date_fin` à `2022-10-20` dans `evenements_chocs_2022()` et signaler le caractère approximatif dans le libellé (`fin progressive vers la mi-octobre, date indicative`).
+- **Justification** : permet de borner la période dans le tableau tout en évitant d'afficher une date de fin exacte non certaine (`QA-4.3`, issue `#68`).

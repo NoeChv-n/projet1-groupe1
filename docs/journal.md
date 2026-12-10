@@ -32,6 +32,7 @@ _Les plus récentes en haut. Format produit par le LLM avec le mot « clôture �
 > **Règles** : l'entrée de journal est commitée dans la même PR que le travail qu'elle décrit. En cas de conflit sur ce fichier, on garde les deux blocs.
 
 ### 2026-12-06 · Thikana · Responsable données · Issue #58
+
 - **Fait** : test sur clone vide (installation, download.py, 4 notebooks, dashboard) ; README complété (activation du .venv par terminal, note sur 01_exploration_stations) ; fusion de la branche avec les commits de Noé.
 - **Décisions** : aucune
 - **Anomalies** : aucune dans les données ; écarts : 01_exploration_stations lit un XML 2021 extrait à la main ; dashboard ≈ 30 à 45 s sur Lenovo 16 Go (TB-06 non atteint), signalé à Noé (issue #45)
@@ -39,12 +40,15 @@ _Les plus récentes en haut. Format produit par le LLM avec le mot « clôture �
 - **Prochaine étape** : terminer la fusion, pousser, ouvrir la PR avec Closes #58
 
 ### 2026-12-06 · Thikana · Responsable données · Issue #58
+
 - **Fait** : sections Données (date producteur), Installation, Reproduire l'analyse et Équipe rédigées dans le README
 - **Décisions** : aucune
 - **Anomalies** : aucune
 - **Bloquant / question** : rôles S49 à confirmer ; test sur clone vide à faire après la fusion de #45
 - **Prochaine étape** : pousser la branche docs/58-readme-reproductibilite et ouvrir la PR avec Closes #58
+
 ### 2026-12-06 · Noé · Chef de projet · Issue #46
+
 - **Fait** : tag `v0.3` posé et poussé sur `48390a7` (merge de la PR #55) ; `test.ipynb` supprimé (hors D-12, accord de Samuel) ; niveau de titre d'ANO-17 corrigé ; état actuel du journal passé en S50 / J4
 - **Décisions** : D-25 (pose tardive de `v0.3`, proposée) → déjà dans decisions.md, à valider en équipe
 - **Anomalies** : ANO-17 modifiée (niveau de titre uniquement)
@@ -52,6 +56,7 @@ _Les plus récentes en haut. Format produit par le LLM avec le mot « clôture �
 - **Prochaine étape** : faire approuver la PR #62 par Samuel, puis faire valider D-19 à D-25 en équipe (#47)
 
 ### 2026-12-06 · Samuel · Responsable dépôt · Issue #45
+
 - **Fait** : corrections de la revue du 05/12 : retrait de 3 notebooks ajoutés par erreur (git revert), seuil de 5 stations d'autoroute pour le surcoût (D-19), libellé de l'écart de la commune
 - **Décisions** : seuil D-19 appliqué à la sélection entière et non par département → à reporter dans decisions.md si l'équipe valide
 - **Anomalies** : aucune
@@ -59,6 +64,7 @@ _Les plus récentes en haut. Format produit par le LLM avec le mot « clôture �
 - **Prochaine étape** : nouvelle relecture de la PR, puis fusion
 
 ### 2026-12-02 · Noé · Chef de projet · Issue #44
+
 - **Fait** : deuxième relecture de la PR #55 appliquée dans `03_analyse` : justification de la médiane corrigée (EF-03 : poids égal des stations rattaché à la grille, moyenne utilisée à deux endroits) ; nuances ajoutées sur QA-2 (synthèse), QA-3.2 (baisse dès le T1 2022), H-2 (écart du 92) et H-3 (variation du 16/11 comparée aux variations ordinaires sur deux semaines) ; seuil de 26 semaines renvoyé à D-24 ; ruff vérifié sans erreur (pas d'E402)
 - **Décisions** : D-24 (test de sensibilité de la dispersion, 26 semaines, proposée) → déjà dans decisions.md, à valider en équipe
 - **Anomalies** : aucune nouvelle
@@ -66,6 +72,7 @@ _Les plus récentes en haut. Format produit par le LLM avec le mot « clôture �
 - **Prochaine étape** : mettre à jour la description de la PR #55 et redemander la relecture
 
 ### 2026-12-01 · Noé · Chef de projet · Issue #44
+
 - **Fait** : retours de relecture de la PR #55 appliqués dans `03_analyse` : effectifs par année et par département recalculés depuis les relevés (QA-1.1, QA-1.3, figure H-2) ; 5 + 5 communes et nombre de communes exclues (D-08) ; P10/P90 comparés à la médiane et contrôle d'artefact sur la dispersion du 75 en 2022 (QA-1.3) ; stations d'autoroute par trimestre (QA-3.2) ; formulations de QA-2.1, QA-2.2, QA-4.1 à QA-4.3 et titres de H-3 et H-4 corrigés ; justification de la médiane (EF-03) et synthèse statistique rédigée (L2) ; date de mise à jour des données sous les 4 figures ; imports regroupés, tables non modifiées en place, boucle de recherche de la racine bornée (aussi dans `02_jointure`)
 - **Décisions** : aucune
 - **Anomalies** : ANO-17 complétée (bilan des stations dans les deux sens : 840 + 41 − 2 = 879 ; effet sur la dispersion du 75 en 2022)
@@ -73,6 +80,7 @@ _Les plus récentes en haut. Format produit par le LLM avec le mot « clôture �
 - **Prochaine étape** : mettre à jour la description de la PR #55 et redemander la relecture
 
 ### 2026-11-30 · Noé · Chef de projet · Issue #44
+
 - **Fait** : notebook `03_analyse` créé avec la synthèse EF-02/EF-04, les 12 réponses rédigées de QA-1 à QA-4 et un graphique par hypothèse (H-1 à H-4) dans `figures/` ; H-1, H-2 et H-3 reproduites à l'identique ; QA-2.3 jugée non concluante (écarts entre jours de ±0,3 ct/L) et reportée dans `questions.md`
 - **Décisions** : D-23 (figures versionnées dans `figures/`, proposée) → déjà dans decisions.md, à valider en équipe avec D-20
 - **Anomalies** : ANO-17 créée puis complétée (semaines à cheval sur deux années : effectifs par année, T4 2023, minimum de 2022) ; écart de traçabilité de H-4 signalé dans `questions.md`
@@ -80,6 +88,7 @@ _Les plus récentes en haut. Format produit par le LLM avec le mot « clôture �
 - **Prochaine étape** : pousser `feat/44-notebook-analyse` et ouvrir la PR `Closes #44` avec un relecteur nommé
 
 ### 2026-11-21 · Samuel · Responsable dépôt · Issue #43
+
 - **Fait** : trois fonctions dans `src/indicators.py` (`evenements_remise_2022`, `variation_autour_evenements`, `variations_hebdo_extremes`) ; tableau des événements sourcés de la remise 2022 et statut de H-3 (Nuancée) dans `questions.md` ; fiches ANO-08 et ANO-09
 - **Décisions** : D-21 (seuil « peu de stations ») et D-22 (règle de coïncidence) → déjà dans decisions.md
 - **Anomalies** : ANO-08 (rupture de série due à la remise 2022) et ANO-09 (semaines de bord à effectif réduit) créées
@@ -87,6 +96,7 @@ _Les plus récentes en haut. Format produit par le LLM avec le mot « clôture �
 - **Prochaine étape** : faire relire la PR par le responsable dépôt, puis fusionner une fois approuvée et la CI verte
 
 ### 2026-11-19 · Thikana · Responsable données · Issue #41
+
 - **Fait** : `ecart_autoroute_hebdo()`, `ecart_autoroute_par_periode()` et `ecart_autoroute_par_departement()` écrites dans `src/indicators.py` (avec `exclure_stations_n()`) ; H-1 confirmée : écart A moins R positif sur 153 semaines sur 157 (97,5 %), médiane +8,8 cts/L ; statut de H-1 mis à jour dans `questions.md`
 - **Décisions** : D-19 seuil de 5 stations A par département pour interpréter l'écart → déjà dans decisions.md, à valider en équipe
 - **Anomalies** : ANO-15 créée (station 95320005 : implantation N, puis A, puis R selon l'année ; complète ANO-14)
@@ -94,6 +104,7 @@ _Les plus récentes en haut. Format produit par le LLM avec le mot « clôture �
 - **Prochaine étape** : ouvrir la PR `Closes #41`, relue par le responsable dépôt
 
 ### 2026-11-19 · Noé · Chef de projet · Issue #47
+
 - **Fait** : tableau des rôles S47 mis à jour (#41 à #47) ; D-03, D-12 (`03_analyse` attribué à Noé) et D-18 passées « Validée » ; ANO-06 : « Cause probable » sourcée (ancienne FAQ ×1 000, rupture 2022 constatée par un dépôt tiers, ordre de grandeur SDES) ; ruff OK sur `main`
 - **Décisions** : D-03, D-12, D-18 validées en équipe le 19/11 → déjà reportées dans decisions.md
 - **Anomalies** : ANO-06 complétée (fiche de Samuel, à valider par lui en relecture)
@@ -101,6 +112,7 @@ _Les plus récentes en haut. Format produit par le LLM avec le mot « clôture �
 - **Prochaine étape** : ouvrir la PR `Refs #47` relue par Samuel, puis faire voter D-13 à D-17 en commentaire sur #47
 
 ### 2026-11-17 · Noé · Chef de projet · Issue #35
+
 - **Fait** : `joindre_historique_stations()` écrite dans `src/cleaning.py` (jointure gauche, `validate="many_to_one"`, contrôle du nombre de relevés : 587 082 → 587 082) ; notebook `02_jointure` avec contrôles EF-06 et enregistrement de `historique_joint_idf.parquet`
 - **Décisions** : D-18 département du flux retenu, code postal pour les stations absentes du flux (proposée) → déjà dans decisions.md, à valider en équipe
 - **Anomalies** : ANO-12 complétée (4 stations, 802 relevés) ; ANO-13 recomptée (121 / 908 stations, 7,8 % des relevés), écart avec les 52 % expliqué
@@ -108,6 +120,7 @@ _Les plus récentes en haut. Format produit par le LLM avec le mot « clôture �
 - **Prochaine étape** : ouvrir la PR `Closes #35` relue par Thikana, puis créer les issues H-1, H-2, H-3 et tableau de bord bêta
 
 ### 2026-11-17 · Samuel · Responsable dépôt · Issue #26
+
 - **Fait** : fonction de nettoyage de l'historique 2021-2023 écrite dans src/cleaning.py, notebook 02_nettoyage_historique et Parquet de 587 082 lignes produits
 - **Décisions** : D-16 (doublons, dernière ligne gardée) et D-17 (prix aberrants année par année) → déjà dans decisions.md
 - **Anomalies** : ANO-02 à ANO-07 créées ou complétées, ANO-14 corrigée (1 station, 47 relevés en 2021)
@@ -115,6 +128,7 @@ _Les plus récentes en haut. Format produit par le LLM avec le mot « clôture �
 - **Prochaine étape** : ouvrir la PR avec Closes #26 et la faire relire par Thikana
 
 ### 2026-11-16 · Noé · Chef de projet · Issue #36
+
 - **Fait** : tags `v0.1` (PR #18) et `v0.2` (PR #33) posés en retard ; « État actuel » du journal passé en S47 / J3 ; issue #35 (jointure EF-06) créée avec Thikana
 - **Décisions** : D-14 pose tardive des tags (proposée) → déjà dans decisions.md, à valider en équipe
 - **Anomalies** : aucune
@@ -122,6 +136,7 @@ _Les plus récentes en haut. Format produit par le LLM avec le mot « clôture �
 - **Prochaine étape** : écrire `joindre_historique_stations()` dans `src/cleaning.py` (#35)
 
 ### 2026-11-16 · Noé · Chef de projet · Issue #27
+
 - **Fait** : `nettoyer_stations()` écrite dans `src/cleaning.py` (colonnes D-11, coordonnées converties en degrés, contrôles doublons / pop / code postal) ; notebook `02_nettoyage_stations` avec bilan 833 → 833 lignes et Parquet `stations_idf` ; fiches ANO-10 à ANO-14, récapitulatif et contrôles 1 à 3 complétés
 - **Décisions** : aucune (contrat D-11 appliqué tel quel)
 - **Anomalies** : ANO-10, 11, 12 traitées ; ANO-13 et 14 renvoyées à la jointure et à `nettoyer_historique()` (#14)
@@ -145,6 +160,7 @@ _Les plus récentes en haut. Format produit par le LLM avec le mot « clôture �
 - **Prochaine étape** : pousser les corrections sur GitHub pour le merge final.
 
 ### 2026-11-15 · Noé · Chef de projet · Issue #25
+
 - **Fait** : hypothèses H-1 à H-3 complétées dans questions.md (indicateur, méthode de comparaison descriptive, statut « Formulée ») ; énoncés inchangés depuis le 28/10, donc antérieurs aux premiers calculs de Samuel (#11)
 - **Décisions** : aucune nouvelle ; pas de seuil chiffré ajouté à H-2, pour ne pas le fixer après avoir vu les médianes par département
 - **Anomalies** : aucune
@@ -239,8 +255,8 @@ _Les plus récentes en haut. Format produit par le LLM avec le mot « clôture �
 - **Bloquant / question** : historique_2021.zip était incomplet et le flux v2 servi en gzip (ANO-01), 52 % d'absents en IDF à discuter pour la jointure EF-06
 - **Prochaine étape** : pousser la branche et ouvrir la PR (Closes #22) avec un relecteur nommé
 
-### 2026-12-10 — Hafsa (Issue #68, branche `fix/68-sources-chocs-2022`)
+### 2026-12-10 · Hafsa · Correction des sources et alignement QA-4.3 (#68)
 
-- **Code (`src/indicators.py`)** : mise à jour des URLs dans `evenements_chocs_2022()` pour qu'aucun placeholder ne subsiste et que tous les liens commencent par `https://` ; conservation de la période `2022-09-27`–`2022-10-20` et du libellé `fin progressive, mi-octobre (date indicative)` pour les grèves des raffineries.
-- **Documentation (`docs/questions.md`, `docs/decisions.md`)** : réorganisation des notes sous les tableaux des événements 2022 et maintien de la formulation descriptive dans `QA-4.3` ; ajout de la décision **D-26** formalisant la borne indicative de fin des grèves.
-- **Vérifications** : `ruff check src` (`All checks passed!`) et `pytest tests/` (`7 passed`).
+- **Faits** : alignement des URLs de `evenements_chocs_2022()` dans `src/indicators.py` avec `docs/questions.md`, suppression des doubles parenthèses sur le libellé des grèves et nettoyage des notes provisoires.
+- **Décisions** : ajout de **D-26** dans `docs/decisions.md` pour borner la fin des grèves des raffineries de l'automne 2022 au `2022-10-20` (date indicative).
+- **Prochaine étape** : relancer `ruff` et `pytest`, pousser les corrections sur `fix/68-sources-chocs-2022` et re-demander la revue de la PR #69.

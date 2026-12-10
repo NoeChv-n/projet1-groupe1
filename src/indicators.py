@@ -606,9 +606,19 @@ def evenements_chocs_2022() -> pd.DataFrame:
         "https://www.economie.gouv.fr/actualites/"
         "prix-des-carburants-les-mesures-du-gouvernement"
     )
-    url_totalenergies_t3 = url_economie_gouv
-    url_totalenergies_ete = url_economie_gouv
-    url_totalenergies_automne = url_economie_gouv
+    url_totalenergies_ete = (
+        "https://totalenergies.com/newsroom/"
+        "france-top-depart-de-la-remise-dete-de-12-cts-eulitre-dans-toutes/?lang=fra"
+    )
+    
+    url_info_gouv_prolongation = (
+        "https://www.info.gouv.fr/actualite/"
+        "la-remise-carburant-prolongee-jusqua-mi-novembre"
+    )
+    url_finance_pourtous_16_nov = (
+        "https://www.lafinancepourtous.com/2022/11/14/"
+        "baisse-de-la-remise-carburant-le-16-novembre-2022/"
+    )
 
     lignes = [
         {
@@ -635,14 +645,14 @@ def evenements_chocs_2022() -> pd.DataFrame:
                 "[Remise TotalEnergies] Remise de 20 cts/L dans toutes les stations "
                 "du groupe (distincte de la remise de l'État)"
             ),
-            "source": url_totalenergies_automne,
+            "source": url_info_gouv_prolongation,
         },
         {
             "date_debut": pd.Timestamp("2022-09-27"),
             "date_fin": pd.Timestamp("2022-10-20"),
             "evenement": (
                 "[Tensions offre] Grèves des raffineries et pénuries de carburant "
-                "(dès fin septembre 2022 ; fin progressive, mi-octobre (date indicative))"
+                "(dès fin septembre 2022 ; fin progressive vers la mi-octobre, date indicative)"
             ),
             "source": url_economie_gouv,
         },
@@ -653,7 +663,7 @@ def evenements_chocs_2022() -> pd.DataFrame:
                 "[Remise TotalEnergies] Remise abaissée à 10 cts/L à partir du "
                 "16/11/2022 (distincte de la remise de l'État)"
             ),
-            "source": url_totalenergies_t3,
+            "source": url_finance_pourtous_16_nov,
         },
         {
             "date_debut": pd.Timestamp("2023-01-01"),
@@ -661,7 +671,7 @@ def evenements_chocs_2022() -> pd.DataFrame:
             "evenement": (
                 "[Remise TotalEnergies] Fin de la remise de 10 cts/L au 31/12/2022"
             ),
-            "source": url_totalenergies_t3,
+            "source": url_finance_pourtous_16_nov,
         },
     ]
 
