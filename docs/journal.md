@@ -239,4 +239,8 @@ _Les plus récentes en haut. Format produit par le LLM avec le mot « clôture �
 - **Bloquant / question** : historique_2021.zip était incomplet et le flux v2 servi en gzip (ANO-01), 52 % d'absents en IDF à discuter pour la jointure EF-06
 - **Prochaine étape** : pousser la branche et ouvrir la PR (Closes #22) avec un relecteur nommé
 
+### 2026-12-10 — Hafsa (Issue #68, branche `fix/68-sources-chocs-2022`)
 
+- **Code (`src/indicators.py`)** : mise à jour des URLs dans `evenements_chocs_2022()` pour qu'aucun placeholder ne subsiste et que tous les liens commencent par `https://` ; conservation de la période `2022-09-27`–`2022-10-20` et du libellé `fin progressive, mi-octobre (date indicative)` pour les grèves des raffineries.
+- **Documentation (`docs/questions.md`, `docs/decisions.md`)** : réorganisation des notes sous les tableaux des événements 2022 et maintien de la formulation descriptive dans `QA-4.3` ; ajout de la décision **D-26** formalisant la borne indicative de fin des grèves.
+- **Vérifications** : `ruff check src` (`All checks passed!`) et `pytest tests/` (`7 passed`).
