@@ -205,3 +205,10 @@
 - **Alternatives écartées** : laisser `date_fin` vide (empêche le tracé de la période sur le graphique) ; présenter le `2022-10-20` comme une date officielle certaine (inexact).
 - **Statut** : Proposée (Hafsa), à valider en équipe
 
+## D-27 · Périodes de la remise de l'État reconstruites dans le tableau de bord
+- **Date** : 2026-12-10
+- **Décision** : le dashboard affiche les remises de l'État en périodes (18, 30 puis 10 cts/L) calculées à partir de `evenements_remise_2022()`, et écarte les lignes d'un jour préfixées `[Remise État]` de `evenements_chocs_2022()`.
+- **Justification** : l'issue #67 demande des périodes légendées ; `evenements_remise_2022()` donne les montants et les dates d'effet, donc aucune date n'est écrite en dur dans `app/dashboard.py`. Le dashboard s'appuie sur le préfixe entre crochets des libellés pour regrouper les couleurs : ce préfixe ne doit pas changer sans adapter le dashboard.
+- **Alternatives écartées** : modifier `evenements_chocs_2022()` pour y mettre des périodes (hors périmètre de #67, qui ne touche pas à `src/`) ; tracer des traits verticaux seuls (ils ne montrent pas les montants).
+- **Statut** : Proposée (Samuel), à valider en équipe
+
