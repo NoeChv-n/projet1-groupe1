@@ -602,6 +602,19 @@ def evenements_chocs_2022() -> pd.DataFrame:
     Entrée : aucune. Responsable : Hafsa.
     Sortie : date_debut, date_fin, evenement, source.
     """
+    url_economie_gouv = (
+        "https://www.economie.gouv.fr/actualites/"
+        "prix-des-carburants-les-mesures-du-gouvernement"
+    )
+    url_totalenergies_ete = (
+        "https://totalenergies.com/newsroom/"
+        "france-top-depart-de-la-remise-dete-de-12-cts-eulitre-dans-toutes/?lang=fra"
+    )
+    url_totalenergies_t3_2022 = (
+        "https://totalenergies.com/newsroom/"
+        "totalenergies-third-quarter-2022-results/?lang=eng"
+    )
+
     lignes = [
         {
             "date_debut": pd.Timestamp("2022-02-24"),
@@ -609,10 +622,7 @@ def evenements_chocs_2022() -> pd.DataFrame:
             "evenement": (
                 "[Choc marché] Invasion de l'Ukraine (choc pétrolier international)"
             ),
-            "source": (
-                "https://www.economie.gouv.fr/actualites/"
-                "prix-des-carburants-les-mesures-du-gouvernement"
-            ),
+            "source": url_economie_gouv,
         },
         {
             "date_debut": pd.Timestamp("2022-07-01"),
@@ -621,46 +631,35 @@ def evenements_chocs_2022() -> pd.DataFrame:
                 "[Remise TotalEnergies] Remise sur autoroute (été 2022 : 12 cts/L "
                 "du 01/07/2022 au 31/08/2022, distincte de la remise de l'État)"
             ),
-            "source": (
-                "https://totalenergies.com/fr/medias/actualite/communiques-de-presse/"
-                "carburants-totalenergies-prolonge-et-etend-sa-remise-a-la-pompe"
-            ),
+            "source": url_totalenergies_ete,
         },
         {
             "date_debut": pd.Timestamp("2022-09-01"),
             "date_fin": pd.Timestamp("2022-11-15"),
             "evenement": (
                 "[Remise TotalEnergies] Remise de 20 cts/L dans toutes les stations "
-                "du groupe (distincte de la remise de l'État)"
+                "du groupe jusqu'au 15/11/2022 (distincte de la remise de l'État)"
             ),
-            "source": (
-                "https://totalenergies.com/fr/medias/actualite/communiques-de-presse/"
-                "carburants-totalenergies-prolonge-et-etend-sa-remise-a-la-pompe"
-            ),
+            "source": url_totalenergies_t3_2022,
         },
         {
             "date_debut": pd.Timestamp("2022-09-27"),
             "date_fin": pd.Timestamp("2022-10-20"),
             "evenement": (
                 "[Tensions offre] Grèves des raffineries et pénuries de carburant "
-                "(dès fin septembre 2022)"
+                "(dès fin septembre 2022 ; fin progressive, mi-octobre, "
+                "date indicative)"
             ),
-            "source": (
-                "https://www.economie.gouv.fr/actualites/"
-                "prix-des-carburants-les-mesures-du-gouvernement"
-            ),
+            "source": url_economie_gouv,
         },
         {
             "date_debut": pd.Timestamp("2022-11-16"),
             "date_fin": pd.Timestamp("2022-12-31"),
             "evenement": (
-                "[Remise TotalEnergies] Remise abaissée à 10 cts/L à partir du "
-                "16/11/2022 (distincte de la remise de l'État)"
+                "[Remise TotalEnergies] Remise abaissée à 10 cts/L du 16/11/2022 "
+                "au 31/12/2022 (distincte de la remise de l'État)"
             ),
-            "source": (
-                "https://www.economie.gouv.fr/actualites/"
-                "toutes-les-reponses-a-vos-questions-sur-la-remise-carburant"
-            ),
+            "source": url_totalenergies_t3_2022,
         },
         {
             "date_debut": pd.Timestamp("2023-01-01"),
@@ -668,10 +667,7 @@ def evenements_chocs_2022() -> pd.DataFrame:
             "evenement": (
                 "[Remise TotalEnergies] Fin de la remise de 10 cts/L au 31/12/2022"
             ),
-            "source": (
-                "https://www.economie.gouv.fr/actualites/"
-                "toutes-les-reponses-a-vos-questions-sur-la-remise-carburant"
-            ),
+            "source": url_totalenergies_t3_2022,
         },
     ]
 

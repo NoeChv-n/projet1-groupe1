@@ -198,3 +198,10 @@
 - **Alternatives écartées** : attendre #45 (date de fusion inconnue le 05/12) ; déplacer `v0.3` sur `d74d32d` après coup (réécrit un tag publié) ; ne pas poser `v0.3` (exigence non remplie).
 - **Statut** : Proposée (Noé), à valider en équipe
 
+## D-26 · Fin des grèves des raffineries de l'automne 2022 : borne indicative au 2022-10-20
+- **Date** : 2026-12-10
+- **Décision** : dans `evenements_chocs_2022()`, fixer `date_fin` au `2022-10-20` pour les grèves des raffineries (début au `2022-09-27`) et préciser dans le libellé qu'il s'agit d'une fin progressive vers la mi-octobre (date indicative).
+- **Justification** : aucune source officielle ne donne une date unique de fin de conflit (reprise progressive selon les sites), mais le tableau de bord (#67) et `variations_hebdo_extremes()` ont besoin d'une borne `date_fin` pour tracer la bande et calculer le chevauchement (D-22, QA-4.3, issue #68).
+- **Alternatives écartées** : laisser `date_fin` vide (empêche le tracé de la période sur le graphique) ; présenter le `2022-10-20` comme une date officielle certaine (inexact).
+- **Statut** : Proposée (Hafsa), à valider en équipe
+
