@@ -32,10 +32,10 @@ _Les plus récentes en haut. Format produit par le LLM avec le mot « clôture �
 > **Règles** : l'entrée de journal est commitée dans la même PR que le travail qu'elle décrit. En cas de conflit sur ce fichier, on garde les deux blocs.
 
 ### 2026-12-10 · Hafsa · Responsable dépôt · Issue #68
-- **Fait** : sources et libellés de `evenements_chocs_2022()` alignés (`src/indicators.py`), tableau « Autres événements 2022 » réparé et notes mises à jour (`docs/questions.md`), reformatage retiré de `decisions.md` et `journal.md`, `ruff` et `pytest` vérifiés.
+- **Fait** : sources et libellés de `evenements_chocs_2022()` alignés sur les communiqués officiels TotalEnergies (résultats T3 2022 pour le 15/11, le 16/11 et le 31/12), tableau « Autres événements 2022 » réparé (`docs/questions.md`), reformatage retiré de `decisions.md` et `journal.md`, `ruff` et `pytest` vérifiés.
 - **Décisions** : D-26 (borne indicative du 2022-10-20 pour la fin des grèves des raffineries, proposée) → déjà dans `docs/decisions.md`, à valider en équipe.
 - **Anomalies** : aucune.
-- **Bloquant / question** : fin au 31/12/2022 de la remise TotalEnergies supposée (à confirmer par une source officielle) ; le 16/11 s'appuie sur *La Finance pour tous* (non officielle).
+- **Bloquant / question** : aucun.
 - **Prochaine étape** : pousser les commits sur `fix/68-sources-chocs-2022` et redemander la relecture de la PR #69 à Samuel.
 
 ### 2026-12-06 · Thikana · Responsable données · Issue #58

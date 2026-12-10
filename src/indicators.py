@@ -610,13 +610,9 @@ def evenements_chocs_2022() -> pd.DataFrame:
         "https://totalenergies.com/newsroom/"
         "france-top-depart-de-la-remise-dete-de-12-cts-eulitre-dans-toutes/?lang=fra"
     )
-    url_info_gouv_prolongation = (
-        "https://www.info.gouv.fr/actualite/"
-        "la-remise-carburant-prolongee-jusqua-mi-novembre"
-    )
-    url_finance_pourtous_16_nov = (
-        "https://www.lafinancepourtous.com/2022/11/14/"
-        "baisse-de-la-remise-carburant-le-16-novembre-2022/"
+    url_totalenergies_t3_2022 = (
+        "https://totalenergies.com/newsroom/"
+        "totalenergies-third-quarter-2022-results/?lang=eng"
     )
 
     lignes = [
@@ -642,9 +638,9 @@ def evenements_chocs_2022() -> pd.DataFrame:
             "date_fin": pd.Timestamp("2022-11-15"),
             "evenement": (
                 "[Remise TotalEnergies] Remise de 20 cts/L dans toutes les stations "
-                "du groupe (jusqu'à mi-novembre, distincte de la remise de l'État)"
+                "du groupe jusqu'au 15/11/2022 (distincte de la remise de l'État)"
             ),
-            "source": url_info_gouv_prolongation,
+            "source": url_totalenergies_t3_2022,
         },
         {
             "date_debut": pd.Timestamp("2022-09-27"),
@@ -660,19 +656,18 @@ def evenements_chocs_2022() -> pd.DataFrame:
             "date_debut": pd.Timestamp("2022-11-16"),
             "date_fin": pd.Timestamp("2022-12-31"),
             "evenement": (
-                "[Remise TotalEnergies] Remise abaissée à 10 cts/L à partir du "
-                "16/11/2022 (fin supposée au 31/12/2022, à confirmer)"
+                "[Remise TotalEnergies] Remise abaissée à 10 cts/L du 16/11/2022 "
+                "au 31/12/2022 (distincte de la remise de l'État)"
             ),
-            "source": url_finance_pourtous_16_nov,
+            "source": url_totalenergies_t3_2022,
         },
         {
             "date_debut": pd.Timestamp("2023-01-01"),
             "date_fin": pd.Timestamp("2023-01-01"),
             "evenement": (
-                "[Remise TotalEnergies] Fin supposée de la remise de 10 cts/L "
-                "au 31/12/2022 (à confirmer)"
+                "[Remise TotalEnergies] Fin de la remise de 10 cts/L au 31/12/2022"
             ),
-            "source": url_finance_pourtous_16_nov,
+            "source": url_totalenergies_t3_2022,
         },
     ]
 
