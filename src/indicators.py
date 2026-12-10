@@ -385,18 +385,23 @@ def variation_autour_evenements(
 
 def variations_hebdo_extremes(
     mediane: pd.DataFrame,
-    evenements: pd.DataFrame,
+    evenements: pd.DataFrame | None = None,
     nb_extremes: int = 5,
     part_min_stations: float = 0.9,
 ) -> pd.DataFrame:
     """Semaines de plus forte hausse et de plus forte baisse du prix médian (QA-4.2).
 
-    Entrée : sortie de prix_median_hebdo() et de evenements_remise_2022().
+    Entrée : sortie de prix_median_hebdo() et éventuellement un DataFrame
+    d'événements (par défaut : evenements_chocs_2022()).
     Responsable : Samuel. Sortie : nb_extremes hausses puis nb_extremes baisses,
     avec variation_cts, variation_pct, nb_stations, peu_de_stations et
-    evenement_coincident (événement daté de la semaine ou de la précédente).
+    evenement_coincident.
     """
+    if evenements is None:
+        evenements = evenements_chocs_2022()
+
     variations = mediane.copy()
+    variations["semaine"] = pd.to_datetime(variations["semaine"])
     variations["variation_cts"] = variations["prix_median"].diff() * 100
     variations["variation_pct"] = variations["prix_median"].pct_change() * 100
     # La première semaine n'a pas de semaine précédente : pas de variation
@@ -406,13 +411,20 @@ def variations_hebdo_extremes(
     seuil = mediane["nb_stations"].median() * part_min_stations
     variations["peu_de_stations"] = variations["nb_stations"] < seuil
 
+    ev = evenements.copy()
+    if "date_debut" in ev.columns and "date_fin" in ev.columns:
+        debut_col = pd.to_datetime(ev["date_debut"])
+        fin_col = pd.to_datetime(ev["date_fin"]).fillna(debut_col)
+    else:
+        debut_col = pd.to_datetime(ev["date_effet"])
+        fin_col = debut_col
+
     coincide = []
     for semaine in variations["semaine"]:
-        debut = semaine - pd.Timedelta(days=13)  # la semaine précédente commence 13 jours avant
-        dans_fenetre = evenements[
-            (evenements["date_effet"] >= debut) & (evenements["date_effet"] <= semaine)
-        ]
-        coincide.append(", ".join(dans_fenetre["evenement"]))
+        fenetre_debut = semaine - pd.Timedelta(days=13)
+        fenetre_fin = semaine
+        masque = (debut_col <= fenetre_fin) & (fin_col >= fenetre_debut)
+        coincide.append(", ".join(ev.loc[masque, "evenement"]))
     variations["evenement_coincident"] = coincide
 
     hausses = variations.sort_values("variation_cts", ascending=False).head(nb_extremes)
@@ -420,7 +432,6 @@ def variations_hebdo_extremes(
     hausses = hausses.assign(type="hausse")
     baisses = baisses.assign(type="baisse")
     return pd.concat([hausses, baisses]).reset_index(drop=True)
-
 
 # --- Axe QA-1 (Hafsa) ---
 
@@ -585,3 +596,101 @@ def dispersion_par_departement(
             "ecart_p90_p10_cts",
         ]
     ]
+def evenements_chocs_2022() -> pd.DataFrame:
+    """Dates et périodes des chocs, remises de l'État et événements de marché de 2022 (QA-4.3).
+
+    Entrée : aucune. Responsable : Hafsa.
+    Sortie : date_debut, date_fin, evenement, source.
+    """
+    lignes = [
+        {
+            "date_debut": pd.Timestamp("2022-02-24"),
+            "date_fin": pd.Timestamp("2022-02-24"),
+            "evenement": (
+                "[Choc marché] Invasion de l'Ukraine (choc pétrolier international)"
+            ),
+            "source": (
+                "https://www.economie.gouv.fr/actualites/"
+                "prix-des-carburants-les-mesures-du-gouvernement"
+            ),
+        },
+        {
+            "date_debut": pd.Timestamp("2022-07-01"),
+            "date_fin": pd.Timestamp("2022-08-31"),
+            "evenement": (
+                "[Remise TotalEnergies] Remise sur autoroute (été 2022 : 12 cts/L "
+                "du 01/07/2022 au 31/08/2022, distincte de la remise de l'État)"
+            ),
+            "source": (
+                "https://totalenergies.com/fr/medias/actualite/communiques-de-presse/"
+                "carburants-totalenergies-prolonge-et-etend-sa-remise-a-la-pompe"
+            ),
+        },
+        {
+            "date_debut": pd.Timestamp("2022-09-01"),
+            "date_fin": pd.Timestamp("2022-11-15"),
+            "evenement": (
+                "[Remise TotalEnergies] Remise de 20 cts/L dans toutes les stations "
+                "du groupe (distincte de la remise de l'État)"
+            ),
+            "source": (
+                "https://totalenergies.com/fr/medias/actualite/communiques-de-presse/"
+                "carburants-totalenergies-prolonge-et-etend-sa-remise-a-la-pompe"
+            ),
+        },
+        {
+            "date_debut": pd.Timestamp("2022-09-27"),
+            "date_fin": pd.Timestamp("2022-10-20"),
+            "evenement": (
+                "[Tensions offre] Grèves des raffineries et pénuries de carburant "
+                "(dès fin septembre 2022)"
+            ),
+            "source": (
+                "https://www.economie.gouv.fr/actualites/"
+                "prix-des-carburants-les-mesures-du-gouvernement"
+            ),
+        },
+        {
+            "date_debut": pd.Timestamp("2022-11-16"),
+            "date_fin": pd.Timestamp("2022-12-31"),
+            "evenement": (
+                "[Remise TotalEnergies] Remise abaissée à 10 cts/L à partir du "
+                "16/11/2022 (distincte de la remise de l'État)"
+            ),
+            "source": (
+                "https://www.economie.gouv.fr/actualites/"
+                "toutes-les-reponses-a-vos-questions-sur-la-remise-carburant"
+            ),
+        },
+        {
+            "date_debut": pd.Timestamp("2023-01-01"),
+            "date_fin": pd.Timestamp("2023-01-01"),
+            "evenement": (
+                "[Remise TotalEnergies] Fin de la remise de 10 cts/L au 31/12/2022"
+            ),
+            "source": (
+                "https://www.economie.gouv.fr/actualites/"
+                "toutes-les-reponses-a-vos-questions-sur-la-remise-carburant"
+            ),
+        },
+    ]
+
+    remises_etat = evenements_remise_2022().copy()
+    lignes_etat = [
+        {
+            "date_debut": pd.to_datetime(row["date_effet"]),
+            "date_fin": pd.to_datetime(row["date_effet"]),
+            "evenement": (
+                f"[Remise État] {row['evenement']} "
+                f"({row['remise_avant_cts']} -> {row['remise_apres_cts']} cts/L)"
+            ),
+            "source": row["source"],
+        }
+        for _, row in remises_etat.iterrows()
+    ]
+
+    df = pd.DataFrame([*lignes, *lignes_etat])
+    df["date_debut"] = pd.to_datetime(df["date_debut"])
+    df["date_fin"] = pd.to_datetime(df["date_fin"])
+    df = df.sort_values(["date_debut", "evenement"], kind="stable").reset_index(drop=True)
+    return df[["date_debut", "date_fin", "evenement", "source"]]
