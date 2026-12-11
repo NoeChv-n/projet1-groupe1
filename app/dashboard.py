@@ -173,10 +173,10 @@ volume = st.sidebar.number_input(
 )
 
 if len(periode) != 2:
-    st.info("Choisis une date de début et une date de fin.")
+    st.info("Choisissez une date de début et une date de fin.")
     st.stop()
 if not departements_choisis:
-    st.warning("Choisis au moins un département.")
+    st.warning("Choisissez au moins un département.")
     st.stop()
 
 debut, fin = pd.to_datetime(periode[0]), pd.to_datetime(periode[1])
@@ -272,7 +272,7 @@ if len(par_departement) > 1:
         ],
     )
 else:
-    st.info("Choisis plusieurs départements pour comparer.")
+    st.info("Choisissez plusieurs départements pour comparer.")
 
 st.markdown(
     f"Communes avec au moins 5 stations (D-08) · "
@@ -282,7 +282,12 @@ st.markdown(
 if communes.empty:
     st.info("Aucune commune ne compte au moins 5 stations pour les filtres sélectionnés.")
 else:
-    col_moins_chere, col_plus_chere = st.columns(2)
+    # Moins de 10 communes : les deux listes se recouvriraient, on n'en garde qu'une
+    deux_listes = len(communes) >= 2 * NB_COMMUNES
+    if deux_listes:
+        col_moins_chere, col_plus_chere = st.columns(2)
+    else:
+        col_moins_chere = st.container()
     with col_moins_chere.container(border=True):
         st.markdown("**Communes les moins chères**")
         for rang, commune in moins_cheres.iterrows():
@@ -290,13 +295,14 @@ else:
                 f"{rang + 1}. **{commune['ville']}** — "
                 f"{fr(commune['prix_median'], 3)} €/L · {commune['nb_stations']} stations"
             )
-    with col_plus_chere.container(border=True):
-        st.markdown("**Communes les plus chères**")
-        for rang, commune in plus_cheres.iterrows():
-            st.markdown(
-                f"{rang + 1}. **{commune['ville']}** — "
-                f"{fr(commune['prix_median'], 3)} €/L · {commune['nb_stations']} stations"
-            )
+    if deux_listes:
+        with col_plus_chere.container(border=True):
+            st.markdown("**Communes les plus chères**")
+            for rang, commune in plus_cheres.iterrows():
+                st.markdown(
+                    f"{rang + 1}. **{commune['ville']}** — "
+                    f"{fr(commune['prix_median'], 3)} €/L · {commune['nb_stations']} stations"
+                )
 
 with st.expander("Détails complets des communes et départements"):
     col_t1, col_t2 = st.columns(2)
@@ -358,6 +364,10 @@ with st.expander("Détails complets des communes et départements"):
 # --- Graphique autoroute (TB-03) ---
 couleur = sns.color_palette("viridis", 3)[1]
 if autoroute_ok:
+    st.subheader(
+        f"Autoroute : {fr(surcout_cts, signe=True)} cts/L de surcoût médian, "
+        f"soit {euros(surcout_cts, volume)}"
+    )
     par_trimestre = ecart_autoroute_par_periode(ecart_hebdo, "trimestre")
     par_trimestre["periode"] = (
         "T" + par_trimestre["trimestre"].astype(str)
@@ -379,9 +389,11 @@ if autoroute_ok:
     style_graphique(fig, ax, SOURCE_GRAPHIQUE)
     afficher_graphique(fig)
 else:
+    st.subheader("Autoroute : écart non calculable avec ces filtres")
     st.info("Pas assez de stations d'autoroute dans la sélection pour tracer l'écart (D-19).")
 
 # --- Choc : évolution hebdomadaire des prix (TB-04) ---
+st.subheader("Choc : le prix médian autour des remises et des chocs de 2022")
 # Dates et sources viennent de src/indicators.py : aucune date n'est écrite ici
 chocs = evenements_chocs_2022()
 # Les changements de remise de l'État y figurent comme des événements d'un jour :
