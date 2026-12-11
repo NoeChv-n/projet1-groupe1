@@ -212,3 +212,9 @@
 - **Alternatives écartées** : modifier `evenements_chocs_2022()` pour y mettre des périodes (hors périmètre de #67, qui ne touche pas à `src/`) ; tracer des traits verticaux seuls (ils ne montrent pas les montants).
 - **Statut** : Proposée (Samuel), à valider en équipe
 
+## D-28 · Bandeau de 4 indicateurs supprimé en tête du tableau de bord
+- **Date** : 2026-12-11
+- **Décision** : le bandeau de 4 cartes en tête de page est supprimé (commit `61ef8ce`). Les chiffres restent visibles dans la phrase « À retenir », dans les sous-titres de chaque section (Quand, Où, Autoroute, Choc), dans les métriques de « Quand » et dans les cartes de « Où ».
+- **Justification** : retrait fait lors de la remise en ordre de la page Quand → Où → Autoroute → Choc (issue #67, PR #70). Il s'écarte de TB-01 tel qu'il était appliqué jusque-là (4 cartes) ; Noé l'a relevé en relecture de la PR #70 et accepte qu'il reste supprimé à condition de le consigner ici.
+- **Alternatives écartées** : non consignées au moment du retrait.
+- **Statut** : Validée par Noé (relecture de la PR #70)
