@@ -583,50 +583,88 @@ periodes["numero"] = periodes.index + 1
 # La catégorie est le mot entre crochets au début du libellé
 periodes["categorie"] = periodes["evenement"].str.split("]").str[0].str.strip("[")
 
-categories = sorted(periodes["categorie"].unique())
-# cividis est lisible en cas de daltonisme ; on écarte son jaune, trop pâle sur fond blanc
-couleurs = sns.color_palette("cividis", len(categories) + 2)[: len(categories)]
-palette = dict(zip(categories, couleurs))
+# Ordre d'apparition : la frise se lit de haut en bas comme la chronologie
+categories = list(periodes["categorie"].drop_duplicates())
+# Palette qualitative pensée pour le daltonisme : les catégories se distinguent sans se ressembler
+palette = dict(zip(categories, sns.color_palette("colorblind", len(categories))))
+COULEUR_TEXTE = "#111111"
+UN_JOUR = pd.Timedelta(days=1)
 
-fig, ax = plt.subplots(figsize=TAILLE_COURBE)
+# Haut : la courbe. Bas : une frise, une ligne par catégorie, où se lisent les numéros
+# dans l'ordre chronologique, hors de la zone de la courbe
+nb_lignes = 1 if periodes.empty else 2
+fig, axes = plt.subplots(
+    nb_lignes, 1, figsize=(12, 4.5 if periodes.empty else 6.5), sharex=True, squeeze=False,
+    gridspec_kw={"height_ratios": [3, 1.3][:nb_lignes]},
+)
+ax = axes[0][0]
 sns.lineplot(data=mediane, x="semaine", y="prix_median", color=couleur, ax=ax)
-bas, haut = ax.get_ylim()
-pas = (haut - bas) * 0.06
-deja_legendees = set()
+
 for _, periode in periodes.iterrows():
-    categorie = periode["categorie"]
-    # Une seule entrée de légende par catégorie
-    etiquette = categorie if categorie not in deja_legendees else "_nolegend_"
-    deja_legendees.add(categorie)
+    teinte = palette[periode["categorie"]]
+    # Sur la courbe : bande ou trait pâle seulement, sans numéro, pour relier la frise au prix
     if periode["date_debut"] == periode["date_fin"]:
-        ax.axvline(periode["date_debut"], color=palette[categorie], linewidth=2, label=etiquette)
-        milieu = periode["date_debut"]
+        ax.axvline(periode["date_debut"], color=teinte, linewidth=1.5, alpha=0.8)
     else:
-        ax.axvspan(
-            periode["date_debut"], periode["date_fin"],
-            color=palette[categorie], alpha=0.25, label=etiquette,
-        )
-        milieu = periode["date_debut"] + (periode["date_fin"] - periode["date_debut"]) / 2
-    # Le numéro évite de reposer sur la seule couleur (CDC §13) ; il est décalé
-    # d'un rang à l'autre pour que deux périodes voisines ne se superposent pas
-    ax.text(
-        milieu, haut - pas * (periode["numero"] % 3), str(periode["numero"]),
-        ha="center", va="top", fontsize=12, fontweight="bold", color="#111111",
-    )
+        ax.axvspan(periode["date_debut"], periode["date_fin"] + UN_JOUR, color=teinte, alpha=0.18)
 # Les bandes ne doivent pas élargir l'axe au-delà de la période filtrée
 ax.set_xlim(mediane["semaine"].min(), mediane["semaine"].max())
-if not periodes.empty:
-    ax.legend(loc="lower right", fontsize=11)
-
 ax.set_title(
     f"De {fr(mediane['prix_median'].iloc[0], 2)} à "
     f"{fr(mediane['prix_median'].iloc[-1], 2)} €/L, pic à {fr(pic['prix_median'], 2)} €/L "
     f"le {pic['semaine']:%d/%m/%y}"
 )
-ax.set_xlabel("Semaine · zones et traits colorés : événements numérotés sous le graphique")
 ax.set_ylabel("Prix médian (€/L)")
 ax.xaxis.set_major_formatter(mdates.DateFormatter("%m/%y"))
-style_graphique(fig, ax, SOURCE_GRAPHIQUE)
+bas_axe = ax
+
+if not periodes.empty:
+    ax_frise = axes[1][0]
+    ligne_de = {categorie: rang for rang, categorie in enumerate(categories)}
+    cadre_numero = {
+        "boxstyle": "round,pad=0.15", "facecolor": "white",
+        "edgecolor": COULEUR_TEXTE, "linewidth": 0.8,
+    }
+    for _, periode in periodes.iterrows():
+        ligne = ligne_de[periode["categorie"]]
+        teinte = palette[periode["categorie"]]
+        if periode["date_debut"] == periode["date_fin"]:
+            ax_frise.plot(periode["date_debut"], ligne, marker="D", markersize=10, color=teinte)
+            # Pas de place dans un losange : le numéro se lit juste à côté
+            position, alignement = periode["date_debut"] + 6 * UN_JOUR, "left"
+        else:
+            ax_frise.hlines(
+                ligne, periode["date_debut"], periode["date_fin"] + UN_JOUR,
+                color=teinte, linewidth=24,
+            )
+            position = periode["date_debut"] + (periode["date_fin"] - periode["date_debut"]) / 2
+            alignement = "center"
+        ax_frise.text(
+            position, ligne, str(periode["numero"]), ha=alignement, va="center",
+            fontsize=11, fontweight="bold", color=COULEUR_TEXTE, bbox=cadre_numero,
+        )
+    ax_frise.set_yticks(range(len(categories)))
+    ax_frise.set_yticklabels(categories)
+    # Bornes inversées : la première catégorie apparue est tout en haut
+    ax_frise.set_ylim(len(categories) - 0.3, -0.7)
+    ax_frise.set_ylabel("Événements")
+    ax_frise.tick_params(colors=COULEUR_TEXTE, labelsize=11)
+    ax_frise.yaxis.label.set_color(COULEUR_TEXTE)
+    ax_frise.yaxis.label.set_fontsize(12)
+    for bord in ax_frise.spines.values():
+        bord.set_color(COULEUR_TEXTE)
+    bas_axe = ax_frise
+
+bas_axe.set_xlabel("Semaine · numéros : liste des événements sous le graphique")
+style_graphique(fig, bas_axe, SOURCE_GRAPHIQUE)
+# style_graphique met en forme l'axe qu'on lui donne : on applique la même règle à la courbe
+ax.title.set_color(COULEUR_TEXTE)
+ax.title.set_fontsize(14)
+ax.yaxis.label.set_color(COULEUR_TEXTE)
+ax.yaxis.label.set_fontsize(12)
+ax.tick_params(colors=COULEUR_TEXTE, labelsize=11)
+for bord in ax.spines.values():
+    bord.set_color(COULEUR_TEXTE)
 afficher_graphique(fig)
 
 # Libellé et source cliquable de chaque période
