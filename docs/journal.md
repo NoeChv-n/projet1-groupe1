@@ -31,6 +31,13 @@ _Les plus récentes en haut. Format produit par le LLM avec le mot « clôture �
 > **Ce qu'il ne remplace pas** : les décisions vont dans `decisions.md`, les anomalies dans `anomalies.md`, les questions au commanditaire dans `questions.md`. Ici on **renvoie** vers ces fichiers, on ne recopie pas.
 > **Règles** : l'entrée de journal est commitée dans la même PR que le travail qu'elle décrit. En cas de conflit sur ce fichier, on garde les deux blocs.
 
+### 2026-12-10 · Samuel · Responsable données · Issue #67
+- **Fait** : thème clair et textes agrandis ; page réordonnée Quand, Où, Autoroute, Choc, avec cartes pour la section Où ; courbe des chocs 2022 en pleine largeur avec périodes légendées et sources lues dans `src/`
+- **Décisions** : D-27 (périodes de la remise de l'État reconstruites dans le dashboard) → à reporter dans decisions.md
+- **Anomalies** : aucune
+- **Bloquant / question** : temps de chargement (TB-06) non mesuré ; la traduction automatique de Chrome peut réécrire « 1,742 » en « 1 742 »
+- **Prochaine étape** : ouvrir la PR avec Closes #67 et un relecteur nommé
+
 ### 2026-12-10 · Hafsa · Responsable dépôt · Issue #68
 - **Fait** : sources et libellés de `evenements_chocs_2022()` alignés sur les communiqués officiels TotalEnergies (résultats T3 2022 pour le 15/11, le 16/11 et le 31/12), tableau « Autres événements 2022 » réparé (`docs/questions.md`), reformatage retiré de `decisions.md` et `journal.md`, `ruff` et `pytest` vérifiés.
 - **Décisions** : D-26 (borne indicative du 2022-10-20 pour la fin des grèves des raffineries, proposée) → déjà dans `docs/decisions.md`, à valider en équipe.
