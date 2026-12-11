@@ -45,6 +45,12 @@ SOURCE = (
 # Pleine largeur de page : à 12 pouces, les tailles de texte (en pt) restent réelles à l'écran
 TAILLE_COURBE = (12, 5)
 TAILLE_BARRES = (12, 4.5)
+# Version plus courte pour les cartes : elles n'occupent qu'une demi-largeur
+SOURCE_CARTE = (
+    "Source : ministère de l'Économie (prix des carburants, MAJ 18/04/2024)\n"
+    f"Licence Etalab 2.0, téléchargé le {DATE_TELECHARGEMENT}"
+)
+TAILLE_CARTE = (6, 5.5)
 # Version courte, écrite dans chaque graphique ; la version complète est dans « Détails »
 SOURCE_GRAPHIQUE = (
     "Source : ministère de l'Économie, prix des carburants (mis à jour le 18/04/2024)\n"
@@ -91,6 +97,21 @@ def filtrer_historique(debut, fin, departements):
         & (semaine <= pd.to_datetime(fin))
         & historique["departement"].astype(str).isin(departements)
     ]
+
+
+@st.cache_data
+def positions_stations():
+    # Une ligne par station : on ne lit que 5 colonnes (ET-05)
+    stations = pd.read_parquet(
+        CHEMIN_PARQUET,
+        columns=["id_station", "departement", "ville", "latitude", "longitude"],
+    )
+    stations = stations.drop_duplicates(subset=["id_station"], keep="last")
+    # Même règle que prix_median_par_commune : une station parisienne sans ville est à Paris
+    masque_paris = (stations["departement"].astype(str) == "75") & stations["ville"].isna()
+    stations.loc[masque_paris, "ville"] = "Paris"
+    stations["departement"] = stations["departement"].astype(str)
+    return stations
 
 
 @st.cache_data
@@ -369,6 +390,82 @@ else:
                     f"{rang + 1}. **{commune['ville']}** — "
                     f"{fr(commune['prix_median'], 3)} €/L · {commune['nb_stations']} stations"
                 )
+
+# --- Où : position des stations (pas de fond de carte : ce serait une nouvelle source, §3) ---
+# Prix médian par station sur les semaines filtrées : on part des prix hebdomadaires,
+# jamais des relevés bruts, pour qu'une station très relevée ne pèse pas plus qu'une autre
+prix_par_station = (
+    prix_filtre.groupby("id_station")
+    .agg(prix_median=("prix_hebdo", "median"))
+    .reset_index()
+)
+stations_carte = prix_par_station.merge(
+    positions_stations(), on="id_station", how="inner", validate="one_to_one"
+).dropna(subset=["latitude", "longitude"])
+nb_sans_position = len(prix_par_station) - len(stations_carte)
+
+
+def tracer_carte(donnees, titre, taille=None):
+    """Nuage de points longitude/latitude coloré par prix médian, sans fond de carte."""
+    fig, ax = plt.subplots(figsize=TAILLE_CARTE)
+    bornes = (donnees["prix_median"].min(), donnees["prix_median"].max())
+    sns.scatterplot(
+        data=donnees, x="longitude", y="latitude", hue="prix_median",
+        palette="viridis", hue_norm=bornes, size=taille, sizes=(80, 450) if taille else None,
+        edgecolor="#111111", linewidth=0.3, legend=False, ax=ax,
+    )
+    # La légende de couleur est une barre : un nuage de points continu n'a pas de classes
+    echelle = plt.cm.ScalarMappable(norm=plt.Normalize(*bornes), cmap="viridis")
+    fig.colorbar(echelle, ax=ax, label="Prix médian (€/L)")
+    # 1° de longitude est plus court que 1° de latitude à 49° N : on garde les proportions
+    ax.set_aspect(1.5)
+    ax.set_title(titre, fontsize=12)
+    ax.set_xlabel("Longitude (°)")
+    ax.set_ylabel("Latitude (°)")
+    style_graphique(fig, ax, SOURCE_CARTE)
+    ax.title.set_fontsize(12)
+    return fig
+
+
+if stations_carte.empty:
+    st.info("Aucune station avec coordonnées pour les filtres sélectionnés.")
+else:
+    col_carte_stations, col_carte_communes = st.columns(2)
+    with col_carte_stations:
+        fig = tracer_carte(
+            stations_carte,
+            f"{len(stations_carte)} stations : le prix médian va de "
+            f"{fr(stations_carte['prix_median'].min(), 2)} à "
+            f"{fr(stations_carte['prix_median'].max(), 2)} €/L",
+        )
+        afficher_graphique(fig)
+    with col_carte_communes:
+        # stations_carte contient déjà departement et ville (jointure avec positions_stations)
+        positions_communes = (
+            stations_carte.groupby(["departement", "ville"])
+            .agg(latitude=("latitude", "mean"), longitude=("longitude", "mean"))
+            .reset_index()
+        )
+        communes_carte = communes.assign(departement=communes["departement"].astype(str)).merge(
+            positions_communes, on=["departement", "ville"], how="inner", validate="one_to_one"
+        )
+        if communes_carte.empty:
+            st.info("Aucune commune d'au moins 5 stations à placer sur la carte (D-08).")
+        else:
+            fig = tracer_carte(
+                communes_carte,
+                f"{len(communes_carte)} communes (≥ 5 stations) : de "
+                f"{fr(communes_carte['prix_median'].min(), 2)} à "
+                f"{fr(communes_carte['prix_median'].max(), 2)} €/L",
+                taille="nb_stations",
+            )
+            afficher_graphique(fig)
+    st.caption(
+        f"{nb_sans_position} station(s) sur {len(prix_par_station)} sans coordonnées "
+        "(stations absentes du flux actuel, ANO-13) ne sont pas affichées. "
+        "Carte de droite : position moyenne des stations de la commune, "
+        "taille du point = nombre de stations."
+    )
 
 with st.expander("Détails complets des communes et départements"):
     col_t1, col_t2 = st.columns(2)
