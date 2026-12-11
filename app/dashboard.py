@@ -13,9 +13,11 @@ RACINE = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(RACINE))
 
 from src.indicators import (
+    comparer_profils_mensuels,
     ecart_autoroute_hebdo,
     ecart_autoroute_par_departement,
     ecart_autoroute_par_periode,
+    ecart_mensuel_a_l_annee,
     evenements_chocs_2022,
     evenements_remise_2022,
     exclure_stations_n,
@@ -31,6 +33,10 @@ DATE_TELECHARGEMENT = "28/10/2026"
 SEUIL_STATIONS_A = 5  # D-19 : minimum de stations d'autoroute pour interpréter l'écart
 NB_COMMUNES = 5  # taille du classement des communes (QA-1.2)
 HAUTEUR_LIGNE = 28  # lignes de tableau plus serrées que les 35 px par défaut
+NOMS_MOIS = [
+    "janvier", "février", "mars", "avril", "mai", "juin",
+    "juillet", "août", "septembre", "octobre", "novembre", "décembre",
+]
 # §13 du CDC : producteur et date de dernière mise à jour visibles dans le tableau de bord
 SOURCE = (
     "Source : ministère de l'Économie, prix des carburants (historique annuel mis à jour "
@@ -90,6 +96,12 @@ def filtrer_historique(debut, fin, departements):
 @st.cache_data
 def classement_communes(debut, fin, departements):
     return prix_median_par_commune(filtrer_historique(debut, fin, departements))
+
+
+@st.cache_data
+def ecarts_mensuels_filtres(debut, fin, departements):
+    # Réutilise filtrer_historique (déjà en cache) : pas de seconde lecture du Parquet
+    return ecart_mensuel_a_l_annee(filtrer_historique(debut, fin, departements))
 
 
 def carte_kpi(colonne, titre, valeur, lignes):
@@ -228,14 +240,68 @@ st.sidebar.caption(
     f"{prix_filtre['id_station'].nunique()} stations"
 )
 
-# --- Quand : le constat sur les mois et les jours (H-4, QA-2.3) ---
-st.subheader(
-    "Quand : aucun mois ni jour ne se détache de façon fiable · jours : ±0,3 ct/L"
-)
-st.markdown(
-    "- **Mois** : constat établi sur l'ensemble 2021-2023, hors filtres (H-4).\n"
-    "- **Jours de la semaine** : écart de ±0,3 ct/L seulement (QA-2.3)."
-)
+# --- Quand : écart entre les mois, calculé sur les filtres (H-4, QA-2.1, QA-2.2) ---
+ecarts_mensuels = ecarts_mensuels_filtres(debut, fin, tuple(departements_choisis))
+if ecarts_mensuels.empty:
+    st.subheader("Quand : pas assez de données pour comparer les mois")
+else:
+    profils = comparer_profils_mensuels(ecarts_mensuels)
+    colonnes_hors_annees = ("mois", "nb_annees_au_dessus")
+    annees = [colonne for colonne in profils.columns if colonne not in colonnes_hors_annees]
+    # Moyenne des années disponibles : un mois « cher » doit l'être au-delà d'une seule année
+    profils["ecart_moyen_cts"] = profils[annees].mean(axis=1)
+    mois_cher = profils.loc[profils["ecart_moyen_cts"].idxmax()]
+    mois_bon_marche = profils.loc[profils["ecart_moyen_cts"].idxmin()]
+    ecart_mois = mois_cher["ecart_moyen_cts"] - mois_bon_marche["ecart_moyen_cts"]
+    nom_cher = NOMS_MOIS[int(mois_cher["mois"]) - 1]
+    nom_bon_marche = NOMS_MOIS[int(mois_bon_marche["mois"]) - 1]
+
+    st.subheader(
+        f"Quand : {nom_cher} est en moyenne le mois le plus cher, "
+        f"{fr(ecart_mois)} cts/L au-dessus de {nom_bon_marche}"
+    )
+    col_ecart, col_cher, col_bon_marche = st.columns(3)
+    col_ecart.metric(
+        "Écart entre le mois le plus cher et le moins cher",
+        f"{fr(ecart_mois)} cts/L",
+        help="Écart moyen de chaque mois au prix médian de son année, puis max − min.",
+    )
+    col_cher.metric(
+        f"Mois le plus cher : {nom_cher}",
+        f"{int(mois_cher['nb_annees_au_dessus'])} année(s) sur {len(annees)}",
+        help="Nombre d'années où ce mois est au-dessus de la médiane de l'année (H-4).",
+        delta=None,
+    )
+    col_bon_marche.metric(
+        f"Mois le moins cher : {nom_bon_marche}",
+        f"{int(mois_bon_marche['nb_annees_au_dessus'])} année(s) sur {len(annees)}",
+        help="Même lecture : 0 signifie que ce mois est toujours sous la médiane.",
+    )
+
+    ecarts_mensuels = ecarts_mensuels.sort_values(["mois", "annee"])
+    ecarts_mensuels["nom_mois"] = ecarts_mensuels["mois"].map(
+        dict(zip(range(1, 13), NOMS_MOIS))
+    )
+    ordre_mois = [nom for nom in NOMS_MOIS if nom in ecarts_mensuels["nom_mois"].values]
+    fig, ax = plt.subplots(figsize=TAILLE_BARRES)
+    sns.barplot(
+        data=ecarts_mensuels, x="nom_mois", y="ecart_cts", hue="annee",
+        order=ordre_mois, palette="colorblind", ax=ax,
+    )
+    ax.axhline(0, color="grey", linewidth=0.8)
+    ax.set_title(
+        f"Écart de chaque mois à la médiane de son année : {fr(ecart_mois)} cts/L "
+        f"entre {nom_cher} et {nom_bon_marche}"
+    )
+    ax.set_xlabel("Mois")
+    ax.set_ylabel("Écart au prix médian de l'année (cts/L)")
+    ax.legend(title="Année")
+    style_graphique(fig, ax, SOURCE_GRAPHIQUE)
+    afficher_graphique(fig)
+    st.caption(
+        "Les barres suivent les filtres. Les jours de la semaine : écart de ±0,3 ct/L "
+        "seulement (QA-2.3), calculé une fois sur 2021-2023 hors filtres."
+    )
 
 # --- Où : classement visuel des communes (QA-1.1, QA-1.2, QA-3.3) ---
 communes = classement_communes(debut, fin, tuple(departements_choisis))
