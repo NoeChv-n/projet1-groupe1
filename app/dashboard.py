@@ -360,7 +360,8 @@ else:
         "Les barres et les métriques suivent les filtres. Sur 2021-2023 sans filtre : les "
         "écarts entre jours de la semaine (±0,3 ct/L) sont de l'ordre de la précision des "
         "prix publiés, les données ne permettent pas de conclure (QA-2.3). "
-        "L'hypothèse H-4 (juillet et août) est traitée dans la section Hypothèses plus bas."
+        "H-4 (juillet et août plus chers) : infirmée sur 2021-2023 sans filtre, juillet "
+        "au-dessus de la médiane de l'année 1 fois sur 3, août 2 fois sur 3."
     )
 
 # --- Où : classement visuel des communes (QA-1.1, QA-1.2, QA-3.3) ---
@@ -598,6 +599,11 @@ else:
         "par gregoiredavid/france-geojson ; source en attente d'accord du commanditaire."
     )
 
+st.caption(
+    "H-2 (Paris plus cher que la grande couronne) : confirmée sur 2021-2023 sans filtre, "
+    "75 le plus cher chaque année."
+)
+
 with st.expander("Détails complets des communes et départements"):
     col_t1, col_t2 = st.columns(2)
 
@@ -682,6 +688,10 @@ if autoroute_ok:
     ax.set_ylabel("Écart A − R (cts/L)")
     style_graphique(fig, ax, SOURCE_GRAPHIQUE)
     afficher_graphique(fig)
+    st.caption(
+        "H-1 (gazole plus cher sur autoroute) : confirmée sur 2021-2023 sans filtre, "
+        "plus cher 153 semaines sur 157."
+    )
 else:
     st.subheader("Autoroute : écart non calculable avec ces filtres")
     st.info("Pas assez de stations d'autoroute dans la sélection pour tracer l'écart (D-19).")
@@ -808,15 +818,10 @@ for _, periode in periodes.iterrows():
         f"{periode['numero']}. {dates} · {periode['evenement']} · [source]({periode['source']})"
     )
 
-# --- Hypothèses testées (EF-05) : une phrase, le détail est dans 03_analyse ---
-st.subheader("Hypothèses : H-1 et H-2 confirmées, H-3 nuancée, H-4 infirmée")
-st.markdown(
-    "H-1 : +8,8 cts/L sur autoroute, plus cher 153 semaines sur 157 ; "
-    "H-2 : Paris le plus cher chaque année ; "
-    "H-3 : 4 changements de montant sur 4 de même sens, 3 sur 4 d'ampleur comparable à la "
-    "remise ; H-4 : juillet au-dessus de la médiane de l'année 1 fois sur 3, août 2 fois "
-    "sur 3. Résultats du notebook 03_analyse sur 2021-2023, indépendants des filtres : ils "
-    "décrivent des coïncidences, pas des causes (EF-08)."
+st.caption(
+    "H-3 (les prix de 2022 intègrent la remise) : nuancée sur 2021-2023 sans filtre, "
+    "4 changements de montant sur 4 de même sens, 3 sur 4 d'ampleur comparable à la remise. "
+    "Ce sont des coïncidences datées, pas des causes (EF-08)."
 )
 
 # --- Pied de page : limites visibles (TB-05), source (CDC §13), export (TB-08) ---
