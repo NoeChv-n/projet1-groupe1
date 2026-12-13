@@ -360,7 +360,7 @@ else:
         "Les barres et les métriques suivent les filtres. Sur 2021-2023 sans filtre : les "
         "écarts entre jours de la semaine (±0,3 ct/L) sont de l'ordre de la précision des "
         "prix publiés, les données ne permettent pas de conclure (QA-2.3). "
-        "L'hypothèse H-4 (juillet et août) est dans le tableau des hypothèses plus bas."
+        "L'hypothèse H-4 (juillet et août) est traitée dans la section Hypothèses plus bas."
     )
 
 # --- Où : classement visuel des communes (QA-1.1, QA-1.2, QA-3.3) ---
