@@ -808,30 +808,15 @@ for _, periode in periodes.iterrows():
         f"{periode['numero']}. {dates} · {periode['evenement']} · [source]({periode['source']})"
     )
 
-# --- Hypothèses testées (EF-05) : résultats de 03_analyse, 2021-2023 hors filtres ---
+# --- Hypothèses testées (EF-05) : une phrase, le détail est dans 03_analyse ---
 st.subheader("Hypothèses : H-1 et H-2 confirmées, H-3 nuancée, H-4 infirmée")
-hypotheses = pd.DataFrame({
-    "Hypothèse": [
-        "H-1 · Le gazole est plus cher sur autoroute",
-        "H-2 · Paris est plus cher que la grande couronne",
-        "H-3 · Les prix de 2022 intègrent la remise",
-        "H-4 · Le gazole est plus cher en juillet et en août",
-    ],
-    "Résultat": ["Confirmée", "Confirmée", "Nuancée", "Infirmée"],
-    "Chiffre clé": [
-        "+8,8 cts/L en médiane, plus cher 153 semaines sur 157",
-        (
-            "75 le plus cher chaque année ; écart avec la grande couronne de 12,6 à 14,9 cts/L "
-            "en 2021 et 2023, mais de 3,4 à 4,2 cts/L en 2022"
-        ),
-        "4 changements sur 4 de même sens, 3 sur 4 d'ampleur comparable à la remise",
-        "juillet au-dessus de la médiane de l'année 1 fois sur 3, août 2 fois sur 3",
-    ],
-})
-st.dataframe(hypotheses, hide_index=True, width="stretch")
-st.caption(
-    "Résultats de l'analyse (notebook 03_analyse) sur 2021-2023, indépendants des filtres. "
-    "Ils décrivent des coïncidences, pas des causes (EF-08)."
+st.markdown(
+    "H-1 : +8,8 cts/L sur autoroute, plus cher 153 semaines sur 157 ; "
+    "H-2 : Paris le plus cher chaque année ; "
+    "H-3 : 4 changements de montant sur 4 de même sens, 3 sur 4 d'ampleur comparable à la "
+    "remise ; H-4 : juillet au-dessus de la médiane de l'année 1 fois sur 3, août 2 fois "
+    "sur 3. Résultats du notebook 03_analyse sur 2021-2023, indépendants des filtres : ils "
+    "décrivent des coïncidences, pas des causes (EF-08)."
 )
 
 # --- Pied de page : limites visibles (TB-05), source (CDC §13), export (TB-08) ---
