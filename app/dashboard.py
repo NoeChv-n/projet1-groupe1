@@ -242,17 +242,63 @@ mediane = prix_median_hebdo(prix_filtre).sort_values("semaine")
 pic = mediane.loc[mediane["prix_median"].idxmax()]
 evenements = evenements_remise_2022()
 
+# Écarts mensuels (QA-2.1, QA-2.2) : calculés ici car « À retenir » et « Quand » les utilisent
+ecarts_mensuels = ecarts_mensuels_filtres(debut, fin, tuple(departements_choisis))
+mois_au_dessus = []
+mois_en_dessous = []
+nb_annees = 0
+if not ecarts_mensuels.empty:
+    profils = comparer_profils_mensuels(ecarts_mensuels)
+    colonnes_hors_annees = ("mois", "nb_annees_au_dessus")
+    annees = [colonne for colonne in profils.columns if colonne not in colonnes_hors_annees]
+    nb_annees = len(annees)
+    # Un mois peut manquer certaines années si la période est filtrée : on compte les années
+    # où il existe, sinon « 0 année au-dessus » ferait croire qu'il est toujours en dessous
+    profils["nb_annees_mesurees"] = profils[annees].notna().sum(axis=1)
+    comparable = profils["nb_annees_mesurees"] >= 2
+    constant_au_dessus = profils["nb_annees_au_dessus"] == profils["nb_annees_mesurees"]
+    constant_en_dessous = profils["nb_annees_au_dessus"] == 0
+    # QA-2.2 : seuls les mois qui gardent le même sens chaque année sont signalés
+    numeros_au_dessus = profils.loc[comparable & constant_au_dessus, "mois"]
+    numeros_en_dessous = profils.loc[comparable & constant_en_dessous, "mois"]
+    mois_au_dessus = [NOMS_MOIS[int(numero) - 1] for numero in numeros_au_dessus]
+    mois_en_dessous = [NOMS_MOIS[int(numero) - 1] for numero in numeros_en_dessous]
+
+
+def liste_mois(noms):
+    return " et ".join(noms) if len(noms) <= 2 else ", ".join(noms[:-1]) + " et " + noms[-1]
+
+
+# QA-2.2 (03_analyse) : le profil mensuel ne se retrouve pas d'une année sur l'autre ;
+# seuls quelques mois gardent le même sens, et trois années ne suffisent pas pour conclure
+if nb_annees < 2:
+    phrase_quand = "une seule année dans la sélection : pas de comparaison d'une année à l'autre"
+else:
+    phrase_quand = "le profil mensuel ne se retrouve pas d'une année sur l'autre"
+    if mois_au_dessus or mois_en_dessous:
+        morceaux = []
+        if mois_au_dessus:
+            morceaux.append(f"{liste_mois(mois_au_dessus)} (au-dessus de la médiane de l'année)")
+        if mois_en_dessous:
+            morceaux.append(f"{liste_mois(mois_en_dessous)} (en dessous)")
+        phrase_quand += (
+            f" ; seuls {' et '.join(morceaux)} gardent le même sens chaque année, "
+            f"et {nb_annees} années ne suffisent pas pour parler de saisonnalité"
+        )
+    else:
+        phrase_quand += " ; aucun mois ne garde le même sens chaque année"
+
 # --- En-tête et synthèse ---
 st.title("Prix du gazole en Île-de-France")
 if len(par_departement) > 1 and autoroute_ok:
     synthese = (
-        "aucun mois ni jour fiable sur 2021-2023 ; "
+        f"{phrase_quand} ; "
         f"{fr(plus_cher['ecart_cts'])} cts/L entre départements ; "
         f"{fr(surcout_cts, signe=True)} cts/L sur autoroute ; "
         f"prix médian au plus haut à {fr(pic['prix_median'], 2)} €/L le {pic['semaine']:%d/%m/%y}."
     )
 else:
-    synthese = "Aucun mois ni jour de la semaine ne se détache de façon fiable sur 2021-2023."
+    synthese = f"{phrase_quand[0].upper()}{phrase_quand[1:]}."
 st.info(f"**À retenir :** {synthese}")
 st.sidebar.caption(
     "Filtre par semaines entières, datées du dimanche : "
@@ -261,42 +307,28 @@ st.sidebar.caption(
     f"{prix_filtre['id_station'].nunique()} stations"
 )
 
-# --- Quand : écart entre les mois, calculé sur les filtres (H-4, QA-2.1, QA-2.2) ---
-ecarts_mensuels = ecarts_mensuels_filtres(debut, fin, tuple(departements_choisis))
+# --- Quand : écart entre les mois, calculé sur les filtres (H-4, QA-2.1, QA-2.2, QA-2.3) ---
 if ecarts_mensuels.empty:
     st.subheader("Quand : pas assez de données pour comparer les mois")
 else:
-    profils = comparer_profils_mensuels(ecarts_mensuels)
-    colonnes_hors_annees = ("mois", "nb_annees_au_dessus")
-    annees = [colonne for colonne in profils.columns if colonne not in colonnes_hors_annees]
-    # Moyenne des années disponibles : un mois « cher » doit l'être au-delà d'une seule année
-    profils["ecart_moyen_cts"] = profils[annees].mean(axis=1)
-    mois_cher = profils.loc[profils["ecart_moyen_cts"].idxmax()]
-    mois_bon_marche = profils.loc[profils["ecart_moyen_cts"].idxmin()]
-    ecart_mois = mois_cher["ecart_moyen_cts"] - mois_bon_marche["ecart_moyen_cts"]
-    nom_cher = NOMS_MOIS[int(mois_cher["mois"]) - 1]
-    nom_bon_marche = NOMS_MOIS[int(mois_bon_marche["mois"]) - 1]
-
-    st.subheader(
-        f"Quand : {nom_cher} est en moyenne le mois le plus cher, "
-        f"{fr(ecart_mois)} cts/L au-dessus de {nom_bon_marche}"
+    st.subheader(f"Quand : {phrase_quand}")
+    plus_haut = ecarts_mensuels.loc[ecarts_mensuels["ecart_cts"].idxmax()]
+    plus_bas = ecarts_mensuels.loc[ecarts_mensuels["ecart_cts"].idxmin()]
+    col_haut, col_bas, col_stables = st.columns(3)
+    col_haut.metric(
+        "Plus fort écart au-dessus de la médiane de l'année",
+        f"{fr(plus_haut['ecart_cts'], signe=True)} cts/L",
+        help=f"{NOMS_MOIS[int(plus_haut['mois']) - 1]} {int(plus_haut['annee'])} (QA-2.1).",
     )
-    col_ecart, col_cher, col_bon_marche = st.columns(3)
-    col_ecart.metric(
-        "Écart entre le mois le plus cher et le moins cher",
-        f"{fr(ecart_mois)} cts/L",
-        help="Écart moyen de chaque mois au prix médian de son année, puis max − min.",
+    col_bas.metric(
+        "Plus fort écart en dessous de la médiane de l'année",
+        f"{fr(plus_bas['ecart_cts'], signe=True)} cts/L",
+        help=f"{NOMS_MOIS[int(plus_bas['mois']) - 1]} {int(plus_bas['annee'])} (QA-2.1).",
     )
-    col_cher.metric(
-        f"Mois le plus cher : {nom_cher}",
-        f"{int(mois_cher['nb_annees_au_dessus'])} année(s) sur {len(annees)}",
-        help="Nombre d'années où ce mois est au-dessus de la médiane de l'année (H-4).",
-        delta=None,
-    )
-    col_bon_marche.metric(
-        f"Mois le moins cher : {nom_bon_marche}",
-        f"{int(mois_bon_marche['nb_annees_au_dessus'])} année(s) sur {len(annees)}",
-        help="Même lecture : 0 signifie que ce mois est toujours sous la médiane.",
+    col_stables.metric(
+        "Mois qui gardent le même sens chaque année",
+        str(len(mois_au_dessus) + len(mois_en_dessous)),
+        help="Au-dessus ou en dessous de la médiane de l'année toutes les années (QA-2.2).",
     )
 
     ecarts_mensuels = ecarts_mensuels.sort_values(["mois", "annee"])
@@ -311,8 +343,8 @@ else:
     )
     ax.axhline(0, color="grey", linewidth=0.8)
     ax.set_title(
-        f"Écart de chaque mois à la médiane de son année : {fr(ecart_mois)} cts/L "
-        f"entre {nom_cher} et {nom_bon_marche}"
+        f"Les écarts mensuels vont de {fr(plus_bas['ecart_cts'], signe=True)} à "
+        f"{fr(plus_haut['ecart_cts'], signe=True)} cts/L : ils suivent la hausse de chaque année"
     )
     ax.set_xlabel("Mois")
     ax.set_ylabel("Écart au prix médian de l'année (cts/L)")
@@ -320,8 +352,10 @@ else:
     style_graphique(fig, ax, SOURCE_GRAPHIQUE)
     afficher_graphique(fig)
     st.caption(
-        "Les barres suivent les filtres. Les jours de la semaine : écart de ±0,3 ct/L "
-        "seulement (QA-2.3), calculé une fois sur 2021-2023 hors filtres."
+        "Les barres et les métriques suivent les filtres. Sur 2021-2023 sans filtre : "
+        "H-4 (juillet et août plus chers chaque année) est infirmée (QA-2.1), et les écarts "
+        "entre jours de la semaine (±0,3 ct/L) sont de l'ordre de la précision des prix "
+        "publiés : les données ne permettent pas de conclure (QA-2.3)."
     )
 
 # --- Où : classement visuel des communes (QA-1.1, QA-1.2, QA-3.3) ---
@@ -677,6 +711,32 @@ for _, periode in periodes.iterrows():
         f"{periode['numero']}. {dates} · {periode['evenement']} · [source]({periode['source']})"
     )
 
+# --- Hypothèses testées (EF-05) : résultats de 03_analyse, 2021-2023 hors filtres ---
+st.subheader("Hypothèses : H-1 et H-2 confirmées, H-3 nuancée, H-4 infirmée")
+hypotheses = pd.DataFrame({
+    "Hypothèse": [
+        "H-1 · Le gazole est plus cher sur autoroute",
+        "H-2 · Paris est plus cher que la grande couronne",
+        "H-3 · Les prix de 2022 intègrent la remise",
+        "H-4 · Le gazole est plus cher en juillet et en août",
+    ],
+    "Résultat": ["Confirmée", "Confirmée", "Nuancée", "Infirmée"],
+    "Chiffre clé": [
+        "+8,8 cts/L en médiane, plus cher 153 semaines sur 157",
+        (
+            "75 le plus cher chaque année ; écart avec la grande couronne de 12,6 à 14,9 cts/L "
+            "en 2021 et 2023, mais de 3,4 à 4,2 cts/L en 2022"
+        ),
+        "4 changements sur 4 de même sens, 3 sur 4 d'ampleur comparable à la remise",
+        "juillet au-dessus de la médiane de l'année 1 fois sur 3, août 2 fois sur 3",
+    ],
+})
+st.dataframe(hypotheses, hide_index=True, width="stretch")
+st.caption(
+    "Résultats de l'analyse (notebook 03_analyse) sur 2021-2023, indépendants des filtres. "
+    "Ils décrivent des coïncidences, pas des causes (EF-08)."
+)
+
 # --- Pied de page : limites visibles (TB-05), source (CDC §13), export (TB-08) ---
 col_p1, col_p2, col_p3 = st.columns([6, 1, 1], vertical_alignment="center")
 col_p1.markdown(
@@ -684,8 +744,9 @@ col_p1.markdown(
     "(ANO-06) ; remise à la pompe en 2022 ; stations N exclues de l'écart autoroute (ANO-14) ; "
     "pas de colonne d'enseigne : les remises de TotalEnergies se lisent dans la médiane "
     "comme un facteur de confusion (EF-08), pas comme un effet mesuré, ce qui touche "
-    "l'écart autoroute du T3 2022 ; une coïncidence avec un événement ne prouve pas un lien "
-    "de cause."
+    "l'écart autoroute du T3 2022 ; seulement trois années, dont 2022 est très particulière ; "
+    "communes classées sur 5 à 7 stations, une de plus ou de moins peut changer le classement ; "
+    "une coïncidence avec un événement ne prouve pas un lien de cause."
 )
 with col_p2.popover("Détails", width="stretch"):
     st.markdown(
@@ -695,7 +756,13 @@ with col_p2.popover("Détails", width="stretch"):
         "- **Remise à la pompe 2022** : les changements de montant sont listés sous "
         "la courbe, avec leur source. Les autres variations ne sont que des "
         "coïncidences datées.\n"
-        "- **Stations N** exclues du calcul autoroute (ANO-14).\n\n"
+        "- **Stations N** exclues du calcul autoroute (ANO-14).\n"
+        "- **Effectifs** : Paris compte environ 50 stations et l'autoroute 26 à 39 par "
+        "semaine ; les classements de communes reposent souvent sur 5 à 7 stations.\n"
+        "- **Trois années seulement**, dont 2022 marquée par la remise : pas de "
+        "saisonnalité démontrée.\n"
+        "- **Grille hebdomadaire (ANO-17)** : une semaine à cheval sur deux années est "
+        "rattachée à l'année de son dimanche.\n\n"
         f"{SOURCE}."
     )
 col_p3.download_button(
