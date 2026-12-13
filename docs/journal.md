@@ -31,12 +31,12 @@ _Les plus récentes en haut. Format produit par le LLM avec le mot « clôture �
 > **Ce qu'il ne remplace pas** : les décisions vont dans `decisions.md`, les anomalies dans `anomalies.md`, les questions au commanditaire dans `questions.md`. Ici on **renvoie** vers ces fichiers, on ne recopie pas.
 > **Règles** : l'entrée de journal est commitée dans la même PR que le travail qu'elle décrit. En cas de conflit sur ce fichier, on garde les deux blocs.
 
-### 2026-12-10 · Samuel · Responsable données · Issue #67
-- **Fait** : thème clair et textes agrandis ; page réordonnée Quand, Où, Autoroute, Choc, avec cartes pour la section Où ; courbe des chocs 2022 en pleine largeur avec périodes légendées et sources lues dans `src/`
-- **Décisions** : D-27 (périodes de la remise de l'État reconstruites dans le dashboard) → à reporter dans decisions.md
+### 2026-12-13 · Samuel · Responsable données · Issue #67
+- **Fait** : tableau de bord relu avec Noé (PR #70) : thème clair, page ordonnée Quand, Où, Autoroute, Choc ; « Quand » aligné sur 03_analyse ; section Où : deux cartes en hexagones (prix médian par zone, 5 classes) avec les 5 communes les plus chères et les 5 moins chères numérotées, sans nouvelle source ; frise des chocs 2022 ; verdicts H-1 à H-4 dans les légendes (tableau des hypothèses supprimé). ruff OK, pytest 7 réussis.
+- **Décisions** : D-27 et D-28 déjà dans decisions.md ; suppression du tableau des hypothèses et carte en hexagones à la place des nuages de points → à reporter dans decisions.md
 - **Anomalies** : aucune
-- **Bloquant / question** : temps de chargement (TB-06) non mesuré ; la traduction automatique de Chrome peut réécrire « 1,742 » en « 1 742 »
-- **Prochaine étape** : ouvrir la PR avec Closes #67 et un relecteur nommé
+- **Bloquant / question** : à confirmer par Noé : carte en hexagones à la place du nuage de points demandé, chiffres clés en tête de page (TB-01), reformulation de H-3 (EF-05) ; temps de chargement (TB-06) à remesurer
+- **Prochaine étape** : mesurer le temps de chargement puis traiter la relecture de Noé sur la PR #70
 
 ### 2026-12-10 · Hafsa · Responsable dépôt · Issue #68
 - **Fait** : sources et libellés de `evenements_chocs_2022()` alignés sur les communiqués officiels TotalEnergies (résultats T3 2022 pour le 15/11, le 16/11 et le 31/12), tableau « Autres événements 2022 » réparé (`docs/questions.md`), reformatage retiré de `decisions.md` et `journal.md`, `ruff` et `pytest` vérifiés.

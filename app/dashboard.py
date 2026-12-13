@@ -1,11 +1,11 @@
 import io
-import json
 import sys
 from pathlib import Path
 
+import matplotlib.colors as couleurs_mpl
 import matplotlib.dates as mdates
-import matplotlib.path as chemin_mpl
 import matplotlib.pyplot as plt
+import numpy as np
 import pandas as pd
 import seaborn as sns
 import streamlit as st
@@ -29,8 +29,12 @@ from src.indicators import (
     prix_median_par_departement,
 )
 
-# Contours des départements (source en attente d'accord du commanditaire, CDC §3)
-CHEMIN_CONTOURS = RACINE / "data" / "external" / "departements_idf.geojson"
+# Noms officiels des 8 départements d'Île-de-France (légende des cartes)
+NOMS_DEPARTEMENTS = {
+    "75": "Paris", "77": "Seine-et-Marne", "78": "Yvelines", "91": "Essonne",
+    "92": "Hauts-de-Seine", "93": "Seine-Saint-Denis", "94": "Val-de-Marne",
+    "95": "Val-d'Oise",
+}
 CHEMIN_PARQUET = RACINE / "data" / "processed" / "historique_joint_idf.parquet"
 COLONNES = ["id_station", "departement", "implantation", "date_releve", "prix_gazole"]
 DATE_TELECHARGEMENT = "28/10/2026"
@@ -435,66 +439,19 @@ def cadrer_carte(lot):
     )
 
 
-def position_code(polygone, limites_x, limites_y, lot):
-    """Où écrire le code d'un département : au centre de sa partie visible, loin des communes."""
-    contour = chemin_mpl.Path(polygone)
-    # Grille de 30 x 30 points dans le cadre : on garde ceux qui tombent dans le département
-    grille = [
-        (limites_x[0] + (limites_x[1] - limites_x[0]) * (i + 0.5) / 30,
-         limites_y[0] + (limites_y[1] - limites_y[0]) * (j + 0.5) / 30)
-        for i in range(30) for j in range(30)
-    ]
-    dedans = [point for point, ok in zip(grille, contour.contains_points(grille)) if ok]
-    if len(dedans) < 4:  # département absent du cadre
-        return None
-    centre = (
-        sum(point[0] for point in dedans) / len(dedans),
-        sum(point[1] for point in dedans) / len(dedans),
-    )
-
-    def distance_commune_proche(point):
-        # Distance en degrés, longitude comptée 1,5 fois moins : 1° de longitude est plus court
-        return min(
-            ((point[0] - x) / 1.5) ** 2 + (point[1] - y) ** 2
-            for x, y in zip(lot["longitude"], lot["latitude"])
-        ) ** 0.5
-
-    def distance_au_centre(point):
-        return (point[0] - centre[0]) ** 2 + (point[1] - centre[1]) ** 2
-
-    libres = [point for point in dedans if distance_commune_proche(point) > 0.06]
-    if not libres:
-        return centre
-    return min(libres, key=distance_au_centre)
-
-
-def tracer_carte_communes(lot, titre, forme, contours, prix_departement, echelle):
-    """Carte de toute l'Île-de-France (couleur = prix médian du département) et 5 communes."""
+def tracer_carte_communes(lot, titre, forme, stations, echelle):
+    """Carte en hexagones (couleur = prix médian des stations) avec 5 communes numérotées."""
     fig, ax = plt.subplots(figsize=TAILLE_CARTE)
     limites_x, limites_y = cadrer_carte(lot)
-    for contour in contours:
-        code = contour["properties"]["code"]
-        geometrie = contour["geometry"]
-        polygones = geometrie["coordinates"] if geometrie["type"] == "MultiPolygon" else [
-            geometrie["coordinates"]
-        ]
-        for polygone in polygones:
-            xs = [point[0] for point in polygone[0]]
-            ys = [point[1] for point in polygone[0]]
-            if code in prix_departement:
-                ax.fill(xs, ys, color=echelle.to_rgba(prix_departement[code]), alpha=0.6)
-            else:
-                ax.fill(xs, ys, color="#dddddd")  # département hors filtre : gris
-            ax.plot(xs, ys, color="#111111", linewidth=0.8)
-            position = position_code(polygone[0], limites_x, limites_y, lot)
-            if position is not None:
-                # Le code est écrit en gras : la légende au-dessus des cartes donne le nom
-                ax.text(
-                    position[0], position[1], code, ha="center", va="center",
-                    fontsize=14, fontweight="bold", color="#111111", zorder=2,
-                    bbox={"boxstyle": "round,pad=0.2", "facecolor": "white", "alpha": 0.85,
-                          "edgecolor": "none"},
-                )
+    # Chaque hexagone regroupe les stations d'une petite zone : sa couleur est leur prix
+    # médian. On ne colore que les zones d'au moins 3 stations (une ou deux stations
+    # ne font pas une zone). L'étendue est celle de la carte, donc les hexagones suivent le zoom.
+    ax.hexbin(
+        stations["longitude"], stations["latitude"], C=stations["prix_median"],
+        reduce_C_function=np.median, gridsize=(12, 8), mincnt=3,
+        extent=(*limites_x, *limites_y), cmap=echelle.cmap, norm=echelle.norm,
+        edgecolors="white", linewidths=0.4, zorder=1,
+    )
     # Marqueurs orange (couleur sûre pour le daltonisme) : le numéro est le rang de la commune
     ax.scatter(
         lot["longitude"], lot["latitude"], marker=forme, s=420, color="#E69F00",
@@ -507,7 +464,19 @@ def tracer_carte_communes(lot, titre, forme, contours, prix_departement, echelle
             xytext=(0, decalage_y), textcoords="offset points",
             fontsize=12, fontweight="bold", color="#111111", zorder=4,
         )
-    fig.colorbar(echelle, ax=ax, label="Prix médian du département (€/L)", fraction=0.04, pad=0.02)
+        # Code du département de la commune, juste à côté de son marqueur
+        ax.annotate(
+            commune["departement"], (commune["longitude"], commune["latitude"]),
+            xytext=(16, -4), textcoords="offset points", ha="left", va="center",
+            fontsize=11, fontweight="bold", color="#111111", zorder=5,
+            bbox={"boxstyle": "round,pad=0.15", "facecolor": "white", "alpha": 0.9,
+                  "edgecolor": "none"},
+        )
+    barre = fig.colorbar(
+        echelle, ax=ax, label="Prix médian de la zone (€/L)", fraction=0.05, pad=0.03,
+        ticks=echelle.norm.boundaries,
+    )
+    barre.ax.set_yticklabels([fr(prix, 2) for prix in echelle.norm.boundaries])
     ax.set_aspect(1.5)  # 1° de longitude est plus court que 1° de latitude à 49° N
     ax.set_xlim(limites_x)
     ax.set_ylim(limites_y)
@@ -520,22 +489,9 @@ def tracer_carte_communes(lot, titre, forme, contours, prix_departement, echelle
 
 
 st.markdown("**Où sont les communes les plus chères et les moins chères ?**")
-if not CHEMIN_CONTOURS.exists():
-    st.info(
-        "Cartes indisponibles : le fichier des contours des départements est absent "
-        "(nouvelle source, en attente de l'accord du commanditaire, CDC §3)."
-    )
-elif stations_carte.empty or communes.empty:
+if stations_carte.empty or communes.empty:
     st.info("Pas assez de données pour tracer les cartes avec ces filtres.")
 else:
-    with open(CHEMIN_CONTOURS, encoding="utf-8") as fichier:
-        contours = json.load(fichier)["features"]
-    prix_departement = dict(
-        zip(par_departement["departement"].astype(str), par_departement["prix_median"])
-    )
-    noms_departements = {
-        contour["properties"]["code"]: contour["properties"]["nom"] for contour in contours
-    }
     # Position moyenne des stations de chaque commune classée (D-08)
     positions_communes = (
         stations_carte.groupby(["departement", "ville"])
@@ -551,18 +507,24 @@ else:
     # La plus chère d'abord : le numéro 1 est la commune la plus chère
     plus_cheres_carte = communes_placees.tail(nb_par_carte).iloc[::-1]
 
-    # Même échelle de couleurs sur les deux cartes pour qu'elles soient comparables
-    bornes = (min(prix_departement.values()), max(prix_departement.values()))
-    echelle = plt.cm.ScalarMappable(norm=plt.Normalize(*bornes), cmap="viridis")
+    # 5 classes de prix (quintiles des stations), identiques sur les deux cartes : peu de
+    # couleurs, donc des zones plus faciles à comparer. Les 2 % de prix les plus extrêmes
+    # restent dans la première ou la dernière classe : une station ne déforme pas l'échelle.
+    bornes = stations_carte["prix_median"].quantile([0.02, 0.2, 0.4, 0.6, 0.8, 0.98]).tolist()
+    echelle = plt.cm.ScalarMappable(
+        norm=couleurs_mpl.BoundaryNorm(bornes, 5, clip=True),
+        cmap=couleurs_mpl.ListedColormap(sns.color_palette("viridis", 5)),
+    )
 
     st.markdown(
-        "**Comment lire les cartes** : les nombres en gras sur fond blanc (75, 77…) sont les "
-        "numéros des départements, la couleur du fond est leur prix médian. "
-        "Les marqueurs orange numérotés de 1 à 5 sont les communes, dans l'ordre de la liste "
-        "à droite de chaque carte."
+        "**Comment lire les cartes** : chaque hexagone est une petite zone, colorée selon le "
+        "prix médian de ses stations (au moins 3 stations) ; les zones sans couleur ont trop "
+        "peu de stations. Chaque marqueur orange est une commune : le chiffre dedans est son "
+        "rang (1 à 5, comme dans la liste à droite) et le code en gras juste à côté est son "
+        "département."
     )
     legende_departements = " · ".join(
-        f"**{code}** {nom}" for code, nom in sorted(noms_departements.items())
+        f"**{code}** {nom}" for code, nom in NOMS_DEPARTEMENTS.items()
     )
     st.caption(f"Départements : {legende_departements}")
 
@@ -580,7 +542,7 @@ else:
                 lot,
                 f"Les {len(lot)} communes les {adjectif} : "
                 f"de {fr(lot['prix_median'].min(), 3)} à {fr(lot['prix_median'].max(), 3)} €/L",
-                forme, contours, prix_departement, echelle,
+                forme, stations_carte, echelle,
             )
             afficher_graphique(fig)
         with col_liste:
@@ -593,10 +555,10 @@ else:
                 )
     st.caption(
         f"{nb_sans_position} station(s) sur {len(prix_par_station)} sans coordonnées "
-        "(stations absentes du flux actuel, ANO-13) : leurs communes peuvent manquer. "
-        "Position d'une commune = moyenne des positions de ses stations ; "
-        "contours des départements : IGN, Admin Express COG 2018 (Licence Ouverte), simplifiés "
-        "par gregoiredavid/france-geojson ; source en attente d'accord du commanditaire."
+        "(stations absentes du flux actuel, ANO-13) : elles ne sont pas affichées et leurs "
+        "communes peuvent manquer. Position d'une commune = moyenne des positions de ses "
+        "stations. Les 5 couleurs correspondent aux quintiles des prix des stations, avec la "
+        "même échelle sur les deux cartes."
     )
 
 st.caption(
