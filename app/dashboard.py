@@ -315,7 +315,8 @@ st.sidebar.caption(
 if ecarts_mensuels.empty:
     st.subheader("Quand : pas assez de données pour comparer les mois")
 else:
-    st.subheader(f"Quand : {phrase_quand}")
+    # Titre court : « À retenir » donne déjà la phrase complète juste au-dessus
+    st.subheader(f"Quand : {phrase_quand.split(' ; ')[0]}")
     plus_haut = ecarts_mensuels.loc[ecarts_mensuels["ecart_cts"].idxmax()]
     plus_bas = ecarts_mensuels.loc[ecarts_mensuels["ecart_cts"].idxmin()]
     col_haut, col_bas, col_stables = st.columns(3)
@@ -356,10 +357,10 @@ else:
     style_graphique(fig, ax, SOURCE_GRAPHIQUE)
     afficher_graphique(fig)
     st.caption(
-        "Les barres et les métriques suivent les filtres. Sur 2021-2023 sans filtre : "
-        "H-4 (juillet et août plus chers chaque année) est infirmée (QA-2.1), et les écarts "
-        "entre jours de la semaine (±0,3 ct/L) sont de l'ordre de la précision des prix "
-        "publiés : les données ne permettent pas de conclure (QA-2.3)."
+        "Les barres et les métriques suivent les filtres. Sur 2021-2023 sans filtre : les "
+        "écarts entre jours de la semaine (±0,3 ct/L) sont de l'ordre de la précision des "
+        "prix publiés, les données ne permettent pas de conclure (QA-2.3). "
+        "L'hypothèse H-4 (juillet et août) est dans le tableau des hypothèses plus bas."
     )
 
 # --- Où : classement visuel des communes (QA-1.1, QA-1.2, QA-3.3) ---
@@ -543,9 +544,11 @@ else:
     communes_placees = communes.assign(departement=communes["departement"].astype(str)).merge(
         positions_communes, on=["departement", "ville"], how="inner", validate="one_to_one"
     )
-    moins_cheres_carte = communes_placees.head(NB_COMMUNES)
+    # Moins de 10 communes : on réduit les deux classements pour qu'ils ne se recouvrent pas
+    nb_par_carte = min(NB_COMMUNES, len(communes_placees) // 2)
+    moins_cheres_carte = communes_placees.head(nb_par_carte)
     # La plus chère d'abord : le numéro 1 est la commune la plus chère
-    plus_cheres_carte = communes_placees.tail(NB_COMMUNES).iloc[::-1]
+    plus_cheres_carte = communes_placees.tail(nb_par_carte).iloc[::-1]
 
     # Même échelle de couleurs sur les deux cartes pour qu'elles soient comparables
     bornes = (min(prix_departement.values()), max(prix_departement.values()))
@@ -562,10 +565,14 @@ else:
     )
     st.caption(f"Départements : {legende_departements}")
 
+    if nb_par_carte == 0:
+        st.info("Pas assez de communes d'au moins 5 stations à placer pour deux classements.")
     for lot, forme, adjectif in (
         (plus_cheres_carte, "^", "plus chères"),
         (moins_cheres_carte, "o", "moins chères"),
     ):
+        if lot.empty:
+            continue
         col_carte, col_liste = st.columns([2, 1])
         with col_carte:
             fig = tracer_carte_communes(
@@ -587,7 +594,8 @@ else:
         f"{nb_sans_position} station(s) sur {len(prix_par_station)} sans coordonnées "
         "(stations absentes du flux actuel, ANO-13) : leurs communes peuvent manquer. "
         "Position d'une commune = moyenne des positions de ses stations ; "
-        "contours des départements : source en attente d'accord du commanditaire."
+        "contours des départements : IGN, Admin Express COG 2018 (Licence Ouverte), simplifiés "
+        "par gregoiredavid/france-geojson ; source en attente d'accord du commanditaire."
     )
 
 with st.expander("Détails complets des communes et départements"):
@@ -830,12 +838,9 @@ st.caption(
 col_p1, col_p2, col_p3 = st.columns([6, 1, 1], vertical_alignment="center")
 col_p1.markdown(
     "⚠️ **Limites** : stations fermées sans ville (ANO-13) ; prix 2021 remis à l'échelle "
-    "(ANO-06) ; remise à la pompe en 2022 ; stations N exclues de l'écart autoroute (ANO-14) ; "
-    "pas de colonne d'enseigne : les remises de TotalEnergies se lisent dans la médiane "
-    "comme un facteur de confusion (EF-08), pas comme un effet mesuré, ce qui touche "
-    "l'écart autoroute du T3 2022 ; seulement trois années, dont 2022 est très particulière ; "
-    "communes classées sur 5 à 7 stations, une de plus ou de moins peut changer le classement ; "
-    "une coïncidence avec un événement ne prouve pas un lien de cause."
+    "(ANO-06) ; remise à la pompe en 2022 ; seulement trois années, dont 2022 est très "
+    "particulière ; communes classées sur 5 à 7 stations ; une coïncidence avec un "
+    "événement ne prouve pas un lien de cause. Voir « Détails »."
 )
 with col_p2.popover("Détails", width="stretch"):
     st.markdown(
@@ -846,6 +851,9 @@ with col_p2.popover("Détails", width="stretch"):
         "la courbe, avec leur source. Les autres variations ne sont que des "
         "coïncidences datées.\n"
         "- **Stations N** exclues du calcul autoroute (ANO-14).\n"
+        "- **Pas de colonne d'enseigne** : les remises de TotalEnergies se lisent dans la "
+        "médiane comme un facteur de confusion (EF-08), pas comme un effet mesuré ; cela "
+        "touche l'écart autoroute du T3 2022.\n"
         "- **Effectifs** : Paris compte environ 50 stations et l'autoroute 26 à 39 par "
         "semaine ; les classements de communes reposent souvent sur 5 à 7 stations.\n"
         "- **Trois années seulement**, dont 2022 marquée par la remise : pas de "
