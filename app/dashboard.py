@@ -68,7 +68,10 @@ PETITS_DEPARTEMENTS = ("75", "92", "93", "94")
 # Le centre moyen des sommets tombe sur la frontière du 75 et du 92 (le 92 entoure Paris) :
 # on place ces deux codes à la main, à l'intérieur de leur département
 LETTRES_COMMUNES = "abcde"  # une lettre par commune classée (5 au plus)
-POSITIONS_CODES = {"75": (2.27, 48.853), "92": (2.27, 48.795)}
+POSITIONS_CODES = {"75": (2.33, 48.857), "92": (2.245, 48.812), "94": (2.525, 48.765)}
+# Les données commencent le vendredi 01/01/2021 : la semaine du dimanche 03/01 n'a que 3 jours
+# (460 stations, contre 771 la semaine suivante). Le notebook part de la première semaine entière.
+SEMAINE_PARTIELLE = pd.Timestamp("2021-01-03")
 # Version courte, écrite dans chaque graphique ; la version complète est dans « Détails »
 SOURCE_GRAPHIQUE = (
     "Source : ministère de l'Économie, prix des carburants (mis à jour le 18/04/2024)\n"
@@ -269,6 +272,9 @@ if autoroute_ok:
     surcout_cts = ecart_hebdo["ecart_cts"].median()
 
 mediane = prix_median_hebdo(prix_filtre).sort_values("semaine")
+# La semaine du 01 au 03/01/2021 n'a que 3 jours : on part de la première semaine entière
+if len(mediane) > 1:
+    mediane = mediane[mediane["semaine"] != SEMAINE_PARTIELLE]
 pic = mediane.loc[mediane["prix_median"].idxmax()]
 evenements = evenements_remise_2022()
 
@@ -343,7 +349,9 @@ if autoroute_ok:
     )
 lignes_synthese.append(
     f"- **Choc** : prix médian au plus haut à {fr(pic['prix_median'], 2)} €/L "
-    f"le {pic['semaine']:%d/%m/%y}."
+    f"le {pic['semaine']:%d/%m/%y} ; sur 2021-2023, les 4 changements de remise coïncident "
+    "avec une variation du prix de même sens, et le prix reste en 2023 proche de son niveau "
+    "de 2022 (1,865 contre 1,895 €/L)."
 )
 st.info("**À retenir**\n\n" + "\n".join(lignes_synthese))
 st.sidebar.caption(
@@ -512,12 +520,13 @@ def distance_ecran(point_a, point_b):
     return ((point_a[0] - point_b[0]) ** 2 + ((point_a[1] - point_b[1]) * 1.5) ** 2) ** 0.5
 
 
-def placer_lettres(points, departements, contours_xy, codes):
-    """Place la lettre de chaque commune sur sa position, ou le plus près possible.
+def placer_lettres(points, departements, contours_xy, codes, distance_min, marges):
+    """Place le marqueur de chaque commune sur sa position, ou le plus près possible.
 
-    Une lettre reste dans son département, loin des frontières, des codes (x, y, zone à
-    laisser libre) et des autres lettres. Les communes isolées sont placées en premier : elles
-    gardent leur position exacte."""
+    Un marqueur reste dans son département, loin des frontières (marges, de la plus stricte à
+    la plus souple), des codes (x, y, zone à laisser libre) et des autres marqueurs
+    (distance_min). Les communes isolées sont placées en premier : elles gardent leur
+    position exacte."""
     isolement = [
         min([distance_ecran(point, autre) for autre in points if autre != point] or [9])
         for point in points
@@ -532,14 +541,14 @@ def placer_lettres(points, departements, contours_xy, codes):
         autres += [points[j] for j in ordre if j not in posees and j != i]
         meilleur = None
         # Passes de plus en plus souples, jusqu'à n'importe où si le département est minuscule
-        for marge in (0.05, 0.03, 0, None):
+        for marge in marges:
             for rayon in [k * 0.03 for k in range(22)]:
                 meilleure_distance_bord = -1
                 for angle in range(0, 360, 20):
                     direction = math.radians(angle)
                     x = x_commune + rayon * math.cos(direction)
                     y = y_commune + rayon * math.sin(direction) / 1.5
-                    if any(distance_ecran((x, y), autre) < 0.1 for autre in autres):
+                    if any(distance_ecran((x, y), autre) < distance_min for autre in autres):
                         continue
                     if any(distance_ecran((x, y), code[:2]) < code[2] for code in codes):
                         continue
@@ -560,10 +569,8 @@ def placer_lettres(points, departements, contours_xy, codes):
     return [posees[i] for i in range(len(points))]
 
 
-def tracer_carte_communes(lot, titre, contours, departements_affiches):
-    """Carte de l'Île-de-France : contours des départements et lettres des communes."""
-    fig, ax = plt.subplots(figsize=TAILLE_CARTE)
-    limites_x, limites_y = limites_ile_de_france(contours)
+def preparer_contours(contours):
+    """Contour (xs, ys) de chaque département et position de son code sur la carte."""
     contours_xy = {}
     centres = {}
     for contour in contours:
@@ -573,13 +580,91 @@ def tracer_carte_communes(lot, titre, contours, departements_affiches):
         contours_xy[code] = (xs, ys)
         # Moyenne des sommets du contour : un centre approximatif, suffisant pour un code
         centres[code] = (sum(xs) / len(xs), sum(ys) / len(ys))
-    points = list(zip(lot["longitude"], lot["latitude"]))
+    # Le centre moyen tombe sur la frontière du 75 et du 92 (le 92 entoure Paris) :
+    # on place ces deux codes à la main, à l'intérieur de leur département
     centres.update(POSITIONS_CODES)
+    return contours_xy, centres
+
+
+def tracer_carte_departements(prix_par_departement, titre, contours):
+    """Carte de l'Île-de-France : chaque département coloré selon son prix médian."""
+    # Carte plus grande : les prix des petits départements doivent rester lisibles
+    fig, ax = plt.subplots(figsize=(11, 8))
+    limites_x, limites_y = limites_ile_de_france(contours)
+    contours_xy, centres = preparer_contours(contours)
+    prix_min = min(prix_par_departement.values())
+    prix_max = max(prix_par_departement.values())
+    palette = plt.get_cmap("viridis")  # lisible en cas de daltonisme
+    for code, (xs, ys) in contours_xy.items():
+        taille = 10 if code in PETITS_DEPARTEMENTS else 13
+        if code == "92":
+            taille = 8  # le 92 est un croissant étroit : son texte doit rester dans le contour
+        if code in prix_par_departement:
+            # Position du prix entre le moins cher (0) et le plus cher (1)
+            position = 0.5
+            if prix_max > prix_min:
+                position = (prix_par_departement[code] - prix_min) / (prix_max - prix_min)
+            rouge, vert, bleu, _ = palette(position)
+            fond = (rouge, vert, bleu)
+            # Texte noir sur un fond clair, blanc sur un fond sombre
+            clair = 0.299 * rouge + 0.587 * vert + 0.114 * bleu > 0.5
+            couleur_texte = "#111111" if clair else "white"
+            # Le code se distingue du prix : rouge vif sur fond sombre, rouge foncé sur fond clair
+            couleur_code = "#9B0000" if clair else "#FF6B6B"
+            prix = fr(prix_par_departement[code], 3)
+        else:
+            # Un département exclu par le filtre reste visible, mais en gris très clair
+            fond, couleur_texte, prix = "#F2F2F2", "#777777", ""
+            couleur_code = "#777777"
+        ax.fill(xs, ys, color=fond, zorder=1)
+        ax.plot(xs, ys, color="#222222", linewidth=1.8, zorder=2)
+        x_code, y_code = centres[code]
+        # Le code au-dessus, le prix dessous : décalage en points pour que le bloc reste centré
+        ax.annotate(
+            code, (x_code, y_code), xytext=(0, taille * 0.6), textcoords="offset points",
+            ha="center", va="center", fontsize=taille, fontweight="bold",
+            color=couleur_code, zorder=3,
+        )
+        # Prix un peu plus petit que le code ; encore plus petit dans la petite couronne
+        taille_prix = taille - 2 if code in PETITS_DEPARTEMENTS else taille - 1
+        if prix:
+            ax.annotate(
+                prix, (x_code, y_code), xytext=(0, -taille * 0.6), textcoords="offset points",
+                ha="center", va="center", fontsize=taille_prix, color=couleur_texte, zorder=3,
+            )
+    if prix_max > prix_min:
+        echelle = plt.cm.ScalarMappable(norm=plt.Normalize(prix_min, prix_max), cmap=palette)
+        barre = fig.colorbar(echelle, ax=ax, shrink=0.75, pad=0.02)
+        barre.set_label("Prix médian du gazole (€/L)")
+        graduations = [prix_min, (prix_min + prix_max) / 2, prix_max]
+        barre.set_ticks(graduations)
+        barre.set_ticklabels([fr(valeur, 3) for valeur in graduations])
+    ax.set_aspect(1.5)  # 1° de longitude est plus court que 1° de latitude à 49° N
+    ax.set_xlim(limites_x)
+    ax.set_ylim(limites_y)
+    ax.set_title(titre, fontsize=12)
+    ax.set_xlabel("Longitude (°)")
+    ax.set_ylabel("Latitude (°)")
+    style_graphique(fig, ax, SOURCE_CARTE)
+    ax.title.set_fontsize(12)
+    return fig
+
+
+def tracer_carte_communes(lot, titre, contours, departements_affiches):
+    """Carte de l'Île-de-France : contours des départements et marqueurs des communes."""
+    fig, ax = plt.subplots(figsize=TAILLE_CARTE)
+    limites_x, limites_y = limites_ile_de_france(contours)
+    contours_xy, centres = preparer_contours(contours)
+    points = list(zip(lot["longitude"], lot["latitude"]))
     # Zone à laisser libre autour de chaque code : plus large pour un code en grand
     zones_codes = [
-        (x, y, 0.07 if code in PETITS_DEPARTEMENTS else 0.12) for code, (x, y) in centres.items()
+        (x, y, 0.075 if code in PETITS_DEPARTEMENTS else 0.17) for code, (x, y) in centres.items()
     ]
-    positions_lettres = placer_lettres(points, list(lot["departement"]), contours_xy, zones_codes)
+    # Marges par rapport aux frontières, de la plus stricte à la plus souple
+    marges = (0.08, 0.07, 0.06, 0.05, 0.04, 0.02, 0, None)
+    positions = placer_lettres(
+        points, list(lot["departement"]), contours_xy, zones_codes, 0.18, marges
+    )
     for code, (xs, ys) in contours_xy.items():
         # Un département exclu par le filtre reste visible, mais en gris très clair
         fond = "#DCE6EF" if code in departements_affiches else "#F2F2F2"
@@ -589,13 +674,17 @@ def tracer_carte_communes(lot, titre, contours, departements_affiches):
         taille_code = 8 if code in PETITS_DEPARTEMENTS else 12
         ax.text(
             centres[code][0], centres[code][1], code, ha="center", va="center",
-            fontsize=taille_code, fontweight="bold", color="#111111", zorder=2,
+            fontsize=taille_code, fontweight="bold", color="#333333", zorder=2,
         )
-    # Lettre rouge foncé : a est la commune classée en premier, comme dans la liste à droite
-    for position, lettre in zip(positions_lettres, LETTRES_COMMUNES):
+    # Gros marqueur rouge foncé avec sa lettre en blanc : a est la commune la moins chère
+    for position, lettre in zip(positions, LETTRES_COMMUNES):
+        ax.scatter(
+            position[0], position[1], s=330, color="#C00000", edgecolor="white",
+            linewidth=1.5, zorder=5,
+        )
         ax.text(
             position[0], position[1], lettre, ha="center", va="center",
-            fontsize=10, fontweight="bold", color="#C00000", zorder=5,
+            fontsize=11, fontweight="bold", color="white", zorder=6,
         )
     ax.set_aspect(1.5)  # 1° de longitude est plus court que 1° de latitude à 49° N
     ax.set_xlim(limites_x)
@@ -608,16 +697,48 @@ def tracer_carte_communes(lot, titre, contours, departements_affiches):
     return fig
 
 
-st.markdown("**Où sont les communes les plus chères et les moins chères ?**")
-if stations_carte.empty or communes.empty:
-    st.info("Pas assez de données pour tracer les cartes avec ces filtres.")
-elif not CHEMIN_CONTOURS.exists():
+if not CHEMIN_CONTOURS.exists():
     st.info(
         f"Cartes indisponibles : fichier {CHEMIN_CONTOURS.name} introuvable dans data/external "
         "(voir la section « Reproduire l'analyse » du README)."
     )
 else:
     contours = charger_contours()
+    st.markdown(
+        "**Comment lire les cartes** : chaque département est tracé avec son code. Sur la "
+        "première carte, la couleur et le chiffre sont son prix médian du gazole (plus sombre "
+        "= moins cher). Sur la seconde, chaque marqueur rouge est l'une des 5 communes les "
+        "moins chères (au moins 5 stations, D-08) : sa lettre est la même que dans la liste à "
+        "droite, et il est placé au plus près de la position moyenne de ses stations, parfois "
+        "un peu décalé dans le centre de la région. Les communes les plus chères sont dans le "
+        "tableau « Détails complets »."
+    )
+    legende_departements = " · ".join(
+        f"**{code}** {nom}" for code, nom in NOMS_DEPARTEMENTS.items()
+    )
+    st.caption(f"Départements : {legende_departements}")
+
+    # Carte 1 : le prix médian de chaque département (QA-1.1)
+    st.markdown("**Où le gazole est-il le moins cher ? Prix médian par département**")
+    prix_par_departement = dict(
+        zip(par_departement["departement"].astype(str), par_departement["prix_median"])
+    )
+    if len(par_departement) > 1:
+        titre_departements = (
+            f"Le {moins_cher['departement']} est le moins cher "
+            f"({fr(moins_cher['prix_median'], 3)} €/L), le {plus_cher['departement']} "
+            f"le plus cher ({fr(plus_cher['prix_median'], 3)} €/L)"
+        )
+    else:
+        titre_departements = (
+            f"Prix médian du gazole dans le {moins_cher['departement']} : "
+            f"{fr(moins_cher['prix_median'], 3)} €/L"
+        )
+    fig = tracer_carte_departements(prix_par_departement, titre_departements, contours)
+    afficher_graphique(fig)
+
+    # Carte 2 : les 5 communes les moins chères (QA-1.2)
+    st.markdown("**Où sont les communes les moins chères ?**")
     # Position moyenne des stations de chaque commune classée (D-08)
     positions_communes = (
         stations_carte.groupby(["departement", "ville"])
@@ -627,44 +748,24 @@ else:
     communes_posees = communes.assign(departement=communes["departement"].astype(str)).merge(
         positions_communes, on=["departement", "ville"], how="inner", validate="one_to_one"
     )
-    # Moins de 10 communes : on réduit les deux classements pour qu'ils ne se recouvrent pas
-    nb_par_carte = min(NB_COMMUNES, len(communes_posees) // 2)
-    moins_cheres_carte = communes_posees.head(nb_par_carte)
-    # La plus chère d'abord : la lettre a est la commune la plus chère
-    plus_cheres_carte = communes_posees.tail(nb_par_carte).iloc[::-1]
-
-    st.markdown(
-        "**Comment lire les cartes** : chaque département est tracé avec son code en gras "
-        "(légende ci-dessous). Chaque lettre rouge est une commune : c'est la même lettre que "
-        "dans la liste à droite. Elle est placée dans son département, au plus près de la "
-        "position moyenne de ses stations ; dans le centre de la région, elle peut être un "
-        "peu décalée pour rester lisible."
-    )
-    legende_departements = " · ".join(
-        f"**{code}** {nom}" for code, nom in NOMS_DEPARTEMENTS.items()
-    )
-    st.caption(f"Départements : {legende_departements}")
-
-    if nb_par_carte == 0:
-        st.info("Pas assez de communes d'au moins 5 stations à placer pour deux classements.")
-    for lot, adjectif in (
-        (plus_cheres_carte, "plus chères"),
-        (moins_cheres_carte, "moins chères"),
-    ):
-        if lot.empty:
-            continue
+    # Le classement est trié du moins cher au plus cher : la lettre a est la moins chère
+    moins_cheres_carte = communes_posees.head(NB_COMMUNES)
+    if moins_cheres_carte.empty:
+        st.info("Pas assez de communes d'au moins 5 stations à placer avec ces filtres.")
+    else:
         col_carte, col_liste = st.columns([2, 1])
         with col_carte:
             fig = tracer_carte_communes(
-                lot,
-                f"Les {len(lot)} communes les {adjectif} : "
-                f"de {fr(lot['prix_median'].min(), 3)} à {fr(lot['prix_median'].max(), 3)} €/L",
+                moins_cheres_carte,
+                f"Les {len(moins_cheres_carte)} communes les moins chères : "
+                f"de {fr(moins_cheres_carte['prix_median'].min(), 3)} à "
+                f"{fr(moins_cheres_carte['prix_median'].max(), 3)} €/L",
                 contours, departements_choisis,
             )
             afficher_graphique(fig)
         with col_liste:
-            st.markdown(f"**Les {len(lot)} communes les {adjectif}**")
-            for lettre, (_, commune) in zip(LETTRES_COMMUNES, lot.iterrows()):
+            st.markdown(f"**Les {len(moins_cheres_carte)} communes les moins chères**")
+            for lettre, (_, commune) in zip(LETTRES_COMMUNES, moins_cheres_carte.iterrows()):
                 st.markdown(
                     f"**{lettre}** · {commune['ville']} ({commune['departement']})  \n"
                     f"{fr(commune['prix_median'], 3)} €/L · {commune['nb_stations']} stations"
@@ -917,8 +1018,8 @@ st.caption(
 col_p1, col_p2, col_p3 = st.columns([6, 1, 1], vertical_alignment="center")
 col_p1.markdown(
     "⚠️ **Limites** : stations fermées sans ville (ANO-13) ; prix 2021 remis à l'échelle "
-    "(ANO-06) ; remise à la pompe en 2022 ; seulement trois années, dont 2022 est très "
-    "particulière ; communes classées sur 5 à 7 stations ; une coïncidence avec un "
+    "(ANO-06) ; première semaine de 2021 (3 jours) écartée de la courbe ; remise à la pompe "
+    "en 2022 ; seulement trois années, dont 2022 est très particulière ; communes classées sur 5 à 7 stations ; une coïncidence avec un "
     "événement ne prouve pas un lien de cause. Voir « Détails »."
 )
 with col_p2.popover("Détails", width="stretch"):
