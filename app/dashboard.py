@@ -303,16 +303,32 @@ else:
 
 # --- En-tête et synthèse ---
 st.title("Prix du gazole en Île-de-France")
-if len(par_departement) > 1 and autoroute_ok:
-    synthese = (
-        f"{phrase_quand} ; "
-        f"{fr(plus_cher['ecart_cts'])} cts/L entre départements ; "
-        f"{fr(surcout_cts, signe=True)} cts/L sur autoroute ; "
-        f"prix médian au plus haut à {fr(pic['prix_median'], 2)} €/L le {pic['semaine']:%d/%m/%y}."
+# Une ligne par question du commanditaire, dans l'ordre de la page : quand, où, autoroute, choc.
+# Les valeurs sont calculées sur les filtres ; seule la mention des jours de la semaine
+# (QA-2.3) est fixe, car ce calcul n'est pas filtré
+lignes_synthese = [
+    (
+        f"- **Quand** : {phrase_quand} ; les écarts entre jours de la semaine "
+        "(±0,3 ct/L sur 2021-2023) ne permettent pas de conclure."
     )
-else:
-    synthese = f"{phrase_quand[0].upper()}{phrase_quand[1:]}."
-st.info(f"**À retenir :** {synthese}")
+]
+if len(par_departement) > 1:
+    lignes_synthese.append(
+        f"- **Où** : le {moins_cher['departement']} est le moins cher "
+        f"({fr(moins_cher['prix_median'], 3)} €/L) et le {plus_cher['departement']} le plus "
+        f"cher ({fr(plus_cher['prix_median'], 3)} €/L), soit {fr(plus_cher['ecart_cts'])} cts/L "
+        f"d'écart ({euros(plus_cher['ecart_cts'], volume)})."
+    )
+if autoroute_ok:
+    lignes_synthese.append(
+        f"- **Autoroute** : {fr(surcout_cts, signe=True)} cts/L de surcoût médian, "
+        f"soit {euros(surcout_cts, volume)}."
+    )
+lignes_synthese.append(
+    f"- **Choc** : prix médian au plus haut à {fr(pic['prix_median'], 2)} €/L "
+    f"le {pic['semaine']:%d/%m/%y}."
+)
+st.info("**À retenir**\n\n" + "\n".join(lignes_synthese))
 st.sidebar.caption(
     "Filtre par semaines entières, datées du dimanche : "
     f"du {prix_filtre['semaine'].min():%d/%m/%Y} au {prix_filtre['semaine'].max():%d/%m/%Y} · "
