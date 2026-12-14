@@ -32,11 +32,11 @@ _Les plus récentes en haut. Format produit par le LLM avec le mot « clôture �
 > **Règles** : l'entrée de journal est commitée dans la même PR que le travail qu'elle décrit. En cas de conflit sur ce fichier, on garde les deux blocs.
 
 ### 2026-12-14 · Samuel · Responsable données · Issue #67
-- **Fait** : relecture de Noé sur la PR #70 traitée : années d'un seul mois ignorées dans « Quand » (bug du filtre 2022) ; titres et légendes alignés sur 03_analyse ; « À retenir » réécrit comme réponse au commanditaire ; cartes en hexagones remplacées par des cartes sur les contours des départements (communes repérées par les lettres a à e), avec un fichier de contours IGN comme source supplémentaire.
-- **Décisions** : D-29 (cartes sur contours, suppression du tableau des hypothèses) → reportée dans decisions.md
+- **Fait** : relecture de Noé sur la PR #70 traitée : années d'un seul mois ignorées dans « Quand » (bug du filtre 2022) ; titres et légendes alignés sur 03_analyse ; « À retenir » réécrit comme réponse au commanditaire ; cartes en hexagones remplacées par une carte des prix médians par département (dégradé viridis, code et prix dans chaque contour) et une carte des 5 communes les moins chères (marqueurs a à e), sur un fichier de contours IGN ; ligne Choc de « À retenir » alignée sur 03_analyse ; départ de la courbe à 1,31 €/L (première semaine entière) comme dans le notebook.
+- **Décisions** : D-29 (cartes sur contours : prix par département + 5 communes les moins chères, suppression du tableau des hypothèses) → reportée dans decisions.md
 - **Anomalies** : aucune
-- **Bloquant / question** : accord du commanditaire sur les contours à obtenir (Q-07, à envoyer par Noé), PR #70 non fusionnée avant ; licence du dépôt `france-geojson` à vérifier ; TB-01 confirmé par Noé (page sans bandeau, D-28) ; reformulation de H-3 (EF-05) à confirmer ; temps de chargement (TB-06) à remesurer
-- **Prochaine étape** : mesurer le temps de chargement (TB-06), pousser la PR #70 et faire envoyer Q-07 par Noé
+- **Bloquant / question** : accord du commanditaire sur les contours à obtenir (Q-07, à envoyer par Noé), PR #70 non fusionnée avant ; licence du dépôt `france-geojson` à vérifier ; TB-01 confirmé par Noé (page sans bandeau, D-28) ; reformulation de H-3 (EF-05) à confirmer ; temps de chargement (TB-06) mesuré à environ 8 s (< 10 s)
+- **Prochaine étape** : faire envoyer Q-07 par Noé et vérifier la licence ; ne pas fusionner la PR #70 avant la réponse
 
 ### 2026-12-13 · Samuel · Responsable données · Issue #67
 - **Fait** : tableau de bord relu avec Noé (PR #70) : thème clair, page ordonnée Quand, Où, Autoroute, Choc ; « Quand » aligné sur 03_analyse ; section Où : deux cartes en hexagones (prix médian par zone, 5 classes) avec les 5 communes les plus chères et les 5 moins chères numérotées, sans nouvelle source ; frise des chocs 2022 ; verdicts H-1 à H-4 dans les légendes (tableau des hypothèses supprimé). ruff OK, pytest 7 réussis.
