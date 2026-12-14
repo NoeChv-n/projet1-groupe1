@@ -356,9 +356,12 @@ else:
         order=ordre_mois, palette="colorblind", ax=ax,
     )
     ax.axhline(0, color="grey", linewidth=0.8)
+    # QA-2.2 : seule 2021 suit la hausse de l'année ; en 2022 les mois partent dans tous
+    # les sens et en 2023 le prix est au plus bas de mai à juillet
+    suite_titre = " : ils ne se répètent pas d'une année à l'autre" if nb_annees >= 2 else ""
     ax.set_title(
         f"Les écarts mensuels vont de {fr(plus_bas['ecart_cts'], signe=True)} à "
-        f"{fr(plus_haut['ecart_cts'], signe=True)} cts/L : ils suivent la hausse de chaque année"
+        f"{fr(plus_haut['ecart_cts'], signe=True)} cts/L{suite_titre}"
     )
     ax.set_xlabel("Mois")
     ax.set_ylabel("Écart au prix médian de l'année (cts/L)")
@@ -568,7 +571,9 @@ else:
 
 st.caption(
     "H-2 (Paris plus cher que la grande couronne) : confirmée sur 2021-2023 sans filtre, "
-    "75 le plus cher chaque année."
+    "75 le plus cher chaque année. À nuancer : le 92 n'est qu'à 0,5 à 2,3 cts/L de Paris "
+    "selon l'année, et l'écart avec la grande couronne tombe à 3,4-4,2 cts/L en 2022 "
+    "(12,6 à 14,9 cts/L en 2021 et en 2023)."
 )
 
 with st.expander("Détails complets des communes et départements"):
@@ -657,7 +662,10 @@ if autoroute_ok:
     afficher_graphique(fig)
     st.caption(
         "H-1 (gazole plus cher sur autoroute) : confirmée sur 2021-2023 sans filtre, "
-        "plus cher 153 semaines sur 157."
+        "plus cher 153 semaines sur 157. L'écart baisse dès le T1 2022 (+8,8 cts/L), avant "
+        "la remise du 01/04, puis tombe à +1,05 cts/L au T4 2022, avec 4 semaines "
+        "négatives consécutives en octobre 2022 (QA-3.2) : les données n'en établissent "
+        "pas la cause."
     )
 else:
     st.subheader("Autoroute : écart non calculable avec ces filtres")
@@ -774,6 +782,11 @@ ax.tick_params(colors=COULEUR_TEXTE, labelsize=11)
 for bord in ax.spines.values():
     bord.set_color(COULEUR_TEXTE)
 afficher_graphique(fig)
+st.caption(
+    "La frise situe les événements dans le temps : elle n'explique pas les variations du "
+    "prix. Sur 2021-2023 sans filtre, les fortes hausses de mars, juin et octobre 2022 ne "
+    "coïncident avec aucun événement de la liste sourcée (QA-4.2)."
+)
 
 # Libellé et source cliquable de chaque période
 for _, periode in periodes.iterrows():
@@ -787,8 +800,9 @@ for _, periode in periodes.iterrows():
 
 st.caption(
     "H-3 (les prix de 2022 intègrent la remise) : nuancée sur 2021-2023 sans filtre, "
-    "4 changements de montant sur 4 de même sens, 3 sur 4 d'ampleur comparable à la remise. "
-    "Ce sont des coïncidences datées, pas des causes (EF-08)."
+    "4 changements de montant sur 4 de même sens, 3 sur 4 d'ampleur comparable à la remise "
+    "(seuil fixé après examen des résultats ; ces 3 variations valent 1,5 à 1,7 fois la "
+    "remise). Ce sont des coïncidences datées, pas des causes (EF-08)."
 )
 
 # --- Pied de page : limites visibles (TB-05), source (CDC §13), export (TB-08) ---
