@@ -31,6 +31,13 @@ _Les plus récentes en haut. Format produit par le LLM avec le mot « clôture �
 > **Ce qu'il ne remplace pas** : les décisions vont dans `decisions.md`, les anomalies dans `anomalies.md`, les questions au commanditaire dans `questions.md`. Ici on **renvoie** vers ces fichiers, on ne recopie pas.
 > **Règles** : l'entrée de journal est commitée dans la même PR que le travail qu'elle décrit. En cas de conflit sur ce fichier, on garde les deux blocs.
 
+### 2026-12-14 · Samuel · Responsable données · Issue #67
+- **Fait** : relecture de Noé sur la PR #70 traitée : années d'un seul mois ignorées dans « Quand » (bug du filtre 2022) ; titres et légendes alignés sur 03_analyse ; « À retenir » réécrit comme réponse au commanditaire ; cartes en hexagones remplacées par des cartes sur les contours des départements (communes repérées par les lettres a à e), avec un fichier de contours IGN comme source supplémentaire.
+- **Décisions** : D-29 (cartes sur contours, suppression du tableau des hypothèses) → reportée dans decisions.md
+- **Anomalies** : aucune
+- **Bloquant / question** : accord du commanditaire sur les contours à obtenir (Q-07, à envoyer par Noé), PR #70 non fusionnée avant ; licence du dépôt `france-geojson` à vérifier ; TB-01 confirmé par Noé (page sans bandeau, D-28) ; reformulation de H-3 (EF-05) à confirmer ; temps de chargement (TB-06) à remesurer
+- **Prochaine étape** : mesurer le temps de chargement (TB-06), pousser la PR #70 et faire envoyer Q-07 par Noé
+
 ### 2026-12-13 · Samuel · Responsable données · Issue #67
 - **Fait** : tableau de bord relu avec Noé (PR #70) : thème clair, page ordonnée Quand, Où, Autoroute, Choc ; « Quand » aligné sur 03_analyse ; section Où : deux cartes en hexagones (prix médian par zone, 5 classes) avec les 5 communes les plus chères et les 5 moins chères numérotées, sans nouvelle source ; frise des chocs 2022 ; verdicts H-1 à H-4 dans les légendes (tableau des hypothèses supprimé). ruff OK, pytest 7 réussis.
 - **Décisions** : D-27 et D-28 déjà dans decisions.md ; suppression du tableau des hypothèses et carte en hexagones à la place des nuages de points → à reporter dans decisions.md
