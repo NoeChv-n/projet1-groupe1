@@ -1,11 +1,11 @@
 import io
+import json
+import math
 import sys
 from pathlib import Path
 
-import matplotlib.colors as couleurs_mpl
 import matplotlib.dates as mdates
 import matplotlib.pyplot as plt
-import numpy as np
 import pandas as pd
 import seaborn as sns
 import streamlit as st
@@ -36,6 +36,9 @@ NOMS_DEPARTEMENTS = {
     "95": "Val-d'Oise",
 }
 CHEMIN_PARQUET = RACINE / "data" / "processed" / "historique_joint_idf.parquet"
+# Contours des 8 départements : source externe ajoutée à la demande de Noé (CDC §3 : accord
+# du commanditaire à obtenir), citée dans les cartes, la légende et le README
+CHEMIN_CONTOURS = RACINE / "data" / "external" / "departements_idf.geojson"
 COLONNES = ["id_station", "departement", "implantation", "date_releve", "prix_gazole"]
 DATE_TELECHARGEMENT = "28/10/2026"
 SEUIL_STATIONS_A = 5  # D-19 : minimum de stations d'autoroute pour interpréter l'écart
@@ -56,9 +59,16 @@ TAILLE_BARRES = (12, 4.5)
 # Version plus courte pour les cartes : elles n'occupent qu'une demi-largeur
 SOURCE_CARTE = (
     "Source : ministère de l'Économie (prix des carburants, MAJ 18/04/2024)\n"
-    f"Licence Etalab 2.0, téléchargé le {DATE_TELECHARGEMENT}"
+    f"Licence Etalab 2.0, téléchargé le {DATE_TELECHARGEMENT}\n"
+    "Contours : IGN, Admin Express COG 2018 (france-geojson), Licence Ouverte"
 )
-TAILLE_CARTE = (7, 5.4)
+TAILLE_CARTE = (7, 5.6)
+# Petits départements : leur code est écrit plus petit pour tenir dans leur contour
+PETITS_DEPARTEMENTS = ("75", "92", "93", "94")
+# Le centre moyen des sommets tombe sur la frontière du 75 et du 92 (le 92 entoure Paris) :
+# on place ces deux codes à la main, à l'intérieur de leur département
+LETTRES_COMMUNES = "abcde"  # une lettre par commune classée (5 au plus)
+POSITIONS_CODES = {"75": (2.27, 48.853), "92": (2.27, 48.795)}
 # Version courte, écrite dans chaque graphique ; la version complète est dans « Détails »
 SOURCE_GRAPHIQUE = (
     "Source : ministère de l'Économie, prix des carburants (mis à jour le 18/04/2024)\n"
@@ -120,6 +130,13 @@ def positions_stations():
     stations.loc[masque_paris, "ville"] = "Paris"
     stations["departement"] = stations["departement"].astype(str)
     return stations
+
+
+@st.cache_data
+def charger_contours():
+    # Un GeoJSON est un fichier JSON : le module json de la bibliothèque standard suffit
+    with open(CHEMIN_CONTOURS, encoding="utf-8") as fichier:
+        return json.load(fichier)["features"]
 
 
 @st.cache_data
@@ -436,7 +453,7 @@ st.markdown(
 if communes.empty:
     st.info("Aucune commune ne compte au moins 5 stations pour les filtres sélectionnés.")
 
-# --- Où : position des stations (pas de fond de carte : ce serait une nouvelle source, §3) ---
+# --- Où : positions des communes sur les contours des départements ---
 # Prix médian par station sur les semaines filtrées : on part des prix hebdomadaires,
 # jamais des relevés bruts, pour qu'une station très relevée ne pèse pas plus qu'une autre
 prix_par_station = (
@@ -450,57 +467,136 @@ stations_carte = prix_par_station.merge(
 nb_sans_position = len(prix_par_station) - len(stations_carte)
 
 
-def cadrer_carte(lot):
-    """Limites (x, y) en degrés : les 5 communes, une marge et une taille minimale."""
-    marge = 0.15
-    largeur = max(lot["longitude"].max() - lot["longitude"].min() + 2 * marge, 0.9)
-    hauteur = max(lot["latitude"].max() - lot["latitude"].min() + 2 * marge, 0.6)
-    centre_x = (lot["longitude"].max() + lot["longitude"].min()) / 2
-    centre_y = (lot["latitude"].max() + lot["latitude"].min()) / 2
-    return (
-        (centre_x - largeur / 2, centre_x + largeur / 2),
-        (centre_y - hauteur / 2, centre_y + hauteur / 2),
-    )
+def limites_ile_de_france(contours):
+    """Limites (x, y) en degrés de toute l'Île-de-France, avec une petite marge."""
+    # Les 8 départements du fichier sont des polygones simples : coordinates[0] est leur bord
+    xs = [point[0] for contour in contours for point in contour["geometry"]["coordinates"][0]]
+    ys = [point[1] for contour in contours for point in contour["geometry"]["coordinates"][0]]
+    marge = 0.05
+    return (min(xs) - marge, max(xs) + marge), (min(ys) - marge, max(ys) + marge)
 
 
-def tracer_carte_communes(lot, titre, forme, stations, echelle):
-    """Carte en hexagones (couleur = prix médian des stations) avec 5 communes numérotées."""
+def dans_polygone(x, y, xs, ys):
+    """Vrai si le point (x, y) est à l'intérieur du polygone (méthode du rayon horizontal)."""
+    dedans = False
+    for i in range(len(xs)):
+        suivant = (i + 1) % len(xs)
+        # Le rayon vers la droite coupe le côté [i, suivant] : on bascule dedans / dehors
+        if (ys[i] > y) != (ys[suivant] > y):
+            x_coupe = xs[i] + (y - ys[i]) * (xs[suivant] - xs[i]) / (ys[suivant] - ys[i])
+            if x_coupe > x:
+                dedans = not dedans
+    return dedans
+
+
+def distance_au_bord(x, y, xs, ys):
+    """Plus petite distance entre le point et les côtés du polygone (latitude comptée ×1,5)."""
+    plus_petite = 99
+    for i in range(len(xs)):
+        suivant = (i + 1) % len(xs)
+        dx = xs[suivant] - xs[i]
+        dy = (ys[suivant] - ys[i]) * 1.5
+        longueur_carree = dx ** 2 + dy ** 2
+        # Projection du point sur le côté, ramenée entre 0 et 1 pour rester sur le segment
+        t = 0
+        if longueur_carree > 0:
+            t = ((x - xs[i]) * dx + (y - ys[i]) * 1.5 * dy) / longueur_carree
+            t = max(0, min(1, t))
+        distance = ((x - xs[i] - t * dx) ** 2 + ((y - ys[i]) * 1.5 - t * dy) ** 2) ** 0.5
+        plus_petite = min(plus_petite, distance)
+    return plus_petite
+
+
+def distance_ecran(point_a, point_b):
+    """Distance entre deux points (x, y), avec la latitude comptée 1,5 fois plus."""
+    return ((point_a[0] - point_b[0]) ** 2 + ((point_a[1] - point_b[1]) * 1.5) ** 2) ** 0.5
+
+
+def placer_lettres(points, departements, contours_xy, codes):
+    """Place la lettre de chaque commune sur sa position, ou le plus près possible.
+
+    Une lettre reste dans son département, loin des frontières, des codes (x, y, zone à
+    laisser libre) et des autres lettres. Les communes isolées sont placées en premier : elles
+    gardent leur position exacte."""
+    isolement = [
+        min([distance_ecran(point, autre) for autre in points if autre != point] or [9])
+        for point in points
+    ]
+    ordre = sorted(range(len(points)), key=lambda i: -isolement[i])
+    posees = {}
+    for i in ordre:
+        x_commune, y_commune = points[i]
+        xs, ys = contours_xy[departements[i]]
+        # Lettres déjà posées, et position exacte de celles qui restent à poser
+        autres = [posees[j] for j in posees]
+        autres += [points[j] for j in ordre if j not in posees and j != i]
+        meilleur = None
+        # Passes de plus en plus souples, jusqu'à n'importe où si le département est minuscule
+        for marge in (0.05, 0.03, 0, None):
+            for rayon in [k * 0.03 for k in range(22)]:
+                meilleure_distance_bord = -1
+                for angle in range(0, 360, 20):
+                    direction = math.radians(angle)
+                    x = x_commune + rayon * math.cos(direction)
+                    y = y_commune + rayon * math.sin(direction) / 1.5
+                    if any(distance_ecran((x, y), autre) < 0.1 for autre in autres):
+                        continue
+                    if any(distance_ecran((x, y), code[:2]) < code[2] for code in codes):
+                        continue
+                    distance_bord = distance_au_bord(x, y, xs, ys)
+                    if marge is not None and not (
+                        dans_polygone(x, y, xs, ys) and distance_bord > marge
+                    ):
+                        continue
+                    # À distance égale de la commune, on garde le point le plus loin du bord
+                    if distance_bord > meilleure_distance_bord:
+                        meilleur = (x, y)
+                        meilleure_distance_bord = distance_bord
+                if meilleur:
+                    break
+            if meilleur:
+                break
+        posees[i] = meilleur or points[i]
+    return [posees[i] for i in range(len(points))]
+
+
+def tracer_carte_communes(lot, titre, contours, departements_affiches):
+    """Carte de l'Île-de-France : contours des départements et lettres des communes."""
     fig, ax = plt.subplots(figsize=TAILLE_CARTE)
-    limites_x, limites_y = cadrer_carte(lot)
-    # Chaque hexagone regroupe les stations d'une petite zone : sa couleur est leur prix
-    # médian. On ne colore que les zones d'au moins 3 stations (une ou deux stations
-    # ne font pas une zone). L'étendue est celle de la carte, donc les hexagones suivent le zoom.
-    ax.hexbin(
-        stations["longitude"], stations["latitude"], C=stations["prix_median"],
-        reduce_C_function=np.median, gridsize=(12, 8), mincnt=3,
-        extent=(*limites_x, *limites_y), cmap=echelle.cmap, norm=echelle.norm,
-        edgecolors="white", linewidths=0.4, zorder=1,
-    )
-    # Marqueurs orange (couleur sûre pour le daltonisme) : le numéro est le rang de la commune
-    ax.scatter(
-        lot["longitude"], lot["latitude"], marker=forme, s=420, color="#E69F00",
-        edgecolor="#111111", linewidth=1.5, zorder=3,
-    )
-    for rang, (_, commune) in enumerate(lot.iterrows(), start=1):
-        decalage_y = -2 if forme == "^" else 0  # le centre visuel d'un triangle est plus bas
-        ax.annotate(
-            str(rang), (commune["longitude"], commune["latitude"]), ha="center", va="center",
-            xytext=(0, decalage_y), textcoords="offset points",
-            fontsize=12, fontweight="bold", color="#111111", zorder=4,
+    limites_x, limites_y = limites_ile_de_france(contours)
+    contours_xy = {}
+    centres = {}
+    for contour in contours:
+        code = contour["properties"]["code"]
+        xs = [point[0] for point in contour["geometry"]["coordinates"][0]]
+        ys = [point[1] for point in contour["geometry"]["coordinates"][0]]
+        contours_xy[code] = (xs, ys)
+        # Moyenne des sommets du contour : un centre approximatif, suffisant pour un code
+        centres[code] = (sum(xs) / len(xs), sum(ys) / len(ys))
+    points = list(zip(lot["longitude"], lot["latitude"]))
+    centres.update(POSITIONS_CODES)
+    # Zone à laisser libre autour de chaque code : plus large pour un code en grand
+    zones_codes = [
+        (x, y, 0.07 if code in PETITS_DEPARTEMENTS else 0.12) for code, (x, y) in centres.items()
+    ]
+    positions_lettres = placer_lettres(points, list(lot["departement"]), contours_xy, zones_codes)
+    for code, (xs, ys) in contours_xy.items():
+        # Un département exclu par le filtre reste visible, mais en gris très clair
+        fond = "#DCE6EF" if code in departements_affiches else "#F2F2F2"
+        ax.fill(xs, ys, color=fond, zorder=1)
+        ax.plot(xs, ys, color="#222222", linewidth=1.8, zorder=2)
+        # Code plus petit pour les petits départements, pour qu'il reste dans leur contour
+        taille_code = 8 if code in PETITS_DEPARTEMENTS else 12
+        ax.text(
+            centres[code][0], centres[code][1], code, ha="center", va="center",
+            fontsize=taille_code, fontweight="bold", color="#111111", zorder=2,
         )
-        # Code du département de la commune, juste à côté de son marqueur
-        ax.annotate(
-            commune["departement"], (commune["longitude"], commune["latitude"]),
-            xytext=(16, -4), textcoords="offset points", ha="left", va="center",
-            fontsize=11, fontweight="bold", color="#111111", zorder=5,
-            bbox={"boxstyle": "round,pad=0.15", "facecolor": "white", "alpha": 0.9,
-                  "edgecolor": "none"},
+    # Lettre rouge foncé : a est la commune classée en premier, comme dans la liste à droite
+    for position, lettre in zip(positions_lettres, LETTRES_COMMUNES):
+        ax.text(
+            position[0], position[1], lettre, ha="center", va="center",
+            fontsize=10, fontweight="bold", color="#C00000", zorder=5,
         )
-    barre = fig.colorbar(
-        echelle, ax=ax, label="Prix médian de la zone (€/L)", fraction=0.05, pad=0.03,
-        ticks=echelle.norm.boundaries,
-    )
-    barre.ax.set_yticklabels([fr(prix, 2) for prix in echelle.norm.boundaries])
     ax.set_aspect(1.5)  # 1° de longitude est plus court que 1° de latitude à 49° N
     ax.set_xlim(limites_x)
     ax.set_ylim(limites_y)
@@ -515,37 +611,34 @@ def tracer_carte_communes(lot, titre, forme, stations, echelle):
 st.markdown("**Où sont les communes les plus chères et les moins chères ?**")
 if stations_carte.empty or communes.empty:
     st.info("Pas assez de données pour tracer les cartes avec ces filtres.")
+elif not CHEMIN_CONTOURS.exists():
+    st.info(
+        f"Cartes indisponibles : fichier {CHEMIN_CONTOURS.name} introuvable dans data/external "
+        "(voir la section « Reproduire l'analyse » du README)."
+    )
 else:
+    contours = charger_contours()
     # Position moyenne des stations de chaque commune classée (D-08)
     positions_communes = (
         stations_carte.groupby(["departement", "ville"])
         .agg(latitude=("latitude", "mean"), longitude=("longitude", "mean"))
         .reset_index()
     )
-    communes_placees = communes.assign(departement=communes["departement"].astype(str)).merge(
+    communes_posees = communes.assign(departement=communes["departement"].astype(str)).merge(
         positions_communes, on=["departement", "ville"], how="inner", validate="one_to_one"
     )
     # Moins de 10 communes : on réduit les deux classements pour qu'ils ne se recouvrent pas
-    nb_par_carte = min(NB_COMMUNES, len(communes_placees) // 2)
-    moins_cheres_carte = communes_placees.head(nb_par_carte)
-    # La plus chère d'abord : le numéro 1 est la commune la plus chère
-    plus_cheres_carte = communes_placees.tail(nb_par_carte).iloc[::-1]
-
-    # 5 classes de prix (quintiles des stations), identiques sur les deux cartes : peu de
-    # couleurs, donc des zones plus faciles à comparer. Les 2 % de prix les plus extrêmes
-    # restent dans la première ou la dernière classe : une station ne déforme pas l'échelle.
-    bornes = stations_carte["prix_median"].quantile([0.02, 0.2, 0.4, 0.6, 0.8, 0.98]).tolist()
-    echelle = plt.cm.ScalarMappable(
-        norm=couleurs_mpl.BoundaryNorm(bornes, 5, clip=True),
-        cmap=couleurs_mpl.ListedColormap(sns.color_palette("viridis", 5)),
-    )
+    nb_par_carte = min(NB_COMMUNES, len(communes_posees) // 2)
+    moins_cheres_carte = communes_posees.head(nb_par_carte)
+    # La plus chère d'abord : la lettre a est la commune la plus chère
+    plus_cheres_carte = communes_posees.tail(nb_par_carte).iloc[::-1]
 
     st.markdown(
-        "**Comment lire les cartes** : chaque hexagone est une petite zone, colorée selon le "
-        "prix médian de ses stations (au moins 3 stations) ; les zones sans couleur ont trop "
-        "peu de stations. Chaque marqueur orange est une commune : le chiffre dedans est son "
-        "rang (1 à 5, comme dans la liste à droite) et le code en gras juste à côté est son "
-        "département."
+        "**Comment lire les cartes** : chaque département est tracé avec son code en gras "
+        "(légende ci-dessous). Chaque lettre rouge est une commune : c'est la même lettre que "
+        "dans la liste à droite. Elle est placée dans son département, au plus près de la "
+        "position moyenne de ses stations ; dans le centre de la région, elle peut être un "
+        "peu décalée pour rester lisible."
     )
     legende_departements = " · ".join(
         f"**{code}** {nom}" for code, nom in NOMS_DEPARTEMENTS.items()
@@ -554,9 +647,9 @@ else:
 
     if nb_par_carte == 0:
         st.info("Pas assez de communes d'au moins 5 stations à placer pour deux classements.")
-    for lot, forme, adjectif in (
-        (plus_cheres_carte, "^", "plus chères"),
-        (moins_cheres_carte, "o", "moins chères"),
+    for lot, adjectif in (
+        (plus_cheres_carte, "plus chères"),
+        (moins_cheres_carte, "moins chères"),
     ):
         if lot.empty:
             continue
@@ -566,23 +659,22 @@ else:
                 lot,
                 f"Les {len(lot)} communes les {adjectif} : "
                 f"de {fr(lot['prix_median'].min(), 3)} à {fr(lot['prix_median'].max(), 3)} €/L",
-                forme, stations_carte, echelle,
+                contours, departements_choisis,
             )
             afficher_graphique(fig)
         with col_liste:
-            symbole = "▲" if forme == "^" else "●"
-            st.markdown(f"**{symbole} Les {len(lot)} communes les {adjectif}**")
-            for rang, (_, commune) in enumerate(lot.iterrows(), start=1):
+            st.markdown(f"**Les {len(lot)} communes les {adjectif}**")
+            for lettre, (_, commune) in zip(LETTRES_COMMUNES, lot.iterrows()):
                 st.markdown(
-                    f"**{rang}** · {commune['ville']} ({commune['departement']})  \n"
+                    f"**{lettre}** · {commune['ville']} ({commune['departement']})  \n"
                     f"{fr(commune['prix_median'], 3)} €/L · {commune['nb_stations']} stations"
                 )
     st.caption(
         f"{nb_sans_position} station(s) sur {len(prix_par_station)} sans coordonnées "
         "(stations absentes du flux actuel, ANO-13) : elles ne sont pas affichées et leurs "
         "communes peuvent manquer. Position d'une commune = moyenne des positions de ses "
-        "stations. Les 5 couleurs correspondent aux quintiles des prix des stations, avec la "
-        "même échelle sur les deux cartes."
+        "stations. Contours des départements : IGN, Admin Express COG 2018 (tracés simplifiés, "
+        "dépôt france-geojson de G. David), Licence Ouverte."
     )
 
 st.caption(
