@@ -130,7 +130,12 @@ def classement_communes(debut, fin, departements):
 @st.cache_data
 def ecarts_mensuels_filtres(debut, fin, departements):
     # Réutilise filtrer_historique (déjà en cache) : pas de seconde lecture du Parquet
-    return ecart_mensuel_a_l_annee(filtrer_historique(debut, fin, departements))
+    ecarts = ecart_mensuel_a_l_annee(filtrer_historique(debut, fin, departements))
+    # La semaine du 02/01/2022 contient des relevés de fin décembre 2021 : sans ce filtre,
+    # « 2021 » apparaîtrait comme une année d'un seul mois (ANO-17). On ne compare pas
+    # une année à partir d'un seul mois.
+    mois_par_annee = ecarts.groupby("annee")["mois"].transform("nunique")
+    return ecarts[mois_par_annee >= 2]
 
 
 def carte_kpi(colonne, titre, valeur, lignes):
