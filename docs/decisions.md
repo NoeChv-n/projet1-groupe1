@@ -205,3 +205,23 @@
 - **Alternatives écartées** : laisser `date_fin` vide (empêche le tracé de la période sur le graphique) ; présenter le `2022-10-20` comme une date officielle certaine (inexact).
 - **Statut** : Proposée (Hafsa), à valider en équipe
 
+## D-27 · Périodes de la remise de l'État reconstruites dans le tableau de bord
+- **Date** : 2026-12-10
+- **Décision** : le dashboard affiche les remises de l'État en périodes (18, 30 puis 10 cts/L) calculées à partir de `evenements_remise_2022()`, et écarte les lignes d'un jour préfixées `[Remise État]` de `evenements_chocs_2022()`.
+- **Justification** : l'issue #67 demande des périodes légendées ; `evenements_remise_2022()` donne les montants et les dates d'effet, donc aucune date n'est écrite en dur dans `app/dashboard.py`. Le dashboard s'appuie sur le préfixe entre crochets des libellés pour regrouper les couleurs : ce préfixe ne doit pas changer sans adapter le dashboard.
+- **Alternatives écartées** : modifier `evenements_chocs_2022()` pour y mettre des périodes (hors périmètre de #67, qui ne touche pas à `src/`) ; tracer des traits verticaux seuls (ils ne montrent pas les montants).
+- **Statut** : Proposée (Samuel), à valider en équipe
+
+## D-28 · Bandeau de 4 indicateurs supprimé en tête du tableau de bord
+- **Date** : 2026-12-11
+- **Décision** : le bandeau de 4 cartes en tête de page est supprimé (commit `61ef8ce`). Les chiffres restent visibles dans la phrase « À retenir », dans les sous-titres de chaque section (Quand, Où, Autoroute, Choc), dans les métriques de « Quand » et dans les cartes de « Où ».
+- **Justification** : retrait fait lors de la remise en ordre de la page Quand → Où → Autoroute → Choc (issue #67, PR #70). Il s'écarte de TB-01 tel qu'il était appliqué jusque-là (4 cartes) ; Noé l'a relevé en relecture de la PR #70 et accepte qu'il reste supprimé à condition de le consigner ici.
+- **Alternatives écartées** : non consignées au moment du retrait.
+- **Statut** : Validée par Noé (relecture de la PR #70)
+
+## D-29 · Cartes des communes sur les contours des départements (source externe)
+- **Date** : 2026-12-14
+- **Décision** : les deux cartes « communes les plus chères » et « communes les moins chères » du tableau de bord sont tracées sur les contours des 8 départements d'Île-de-France, lus dans `data/external/departements_idf.geojson`. Le code de chaque département est écrit dans son contour. Chaque commune est repérée par une lettre rouge (a à e), reprise dans la liste à côté de la carte, placée dans son département au plus près de la position moyenne de ses stations (décalée dans le centre dense de la région). Dans le même mouvement, le tableau des hypothèses est retiré du tableau de bord : les verdicts de H-1 à H-4 restent dans les légendes de chaque section et dans `docs/questions.md` (section 1 bis).
+- **Justification** : en relecture de la PR #70, Noé a refusé la carte en hexagones et demandé une vraie carte avec les contours des départements, où Paris se reconnaît. Le fichier est une source supplémentaire : tracés IGN (Admin Express COG, édition 2018), noms et codes INSEE (millésime 2018), version simplifiée du dépôt `france-geojson` ; Licence Ouverte pour les données IGN (licence du dépôt à vérifier). Il ne sert qu'à l'affichage. Il est cité dans le README et sur chaque carte ; l'accord du commanditaire est demandé par écrit (Q-07, CDC §3). Le code sort du niveau du cours : module `json` (lecture du GeoJSON), module `math` (`cos`, `sin`) et trois fonctions de calcul géométrique (`dans_polygone`, `distance_au_bord`, `placer_lettres`), écrites avec de simples boucles `for`, sans `geopandas` ni `numpy`.
+- **Alternatives écartées** : carte en hexagones sans nouvelle source (refusée en relecture) ; pastilles numérotées reliées à leur commune par un trait (confuses dans le centre dense) ; `geopandas` (hors cours et dépendance en plus).
+- **Statut** : Proposée (Samuel), en attente de l'accord du commanditaire (Q-07) ; la PR #70 n'est pas fusionnée avant sa réponse
