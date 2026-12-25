@@ -381,7 +381,7 @@ if autoroute_ok:
 lignes_synthese.append(
     f"- **Choc** : prix médian au plus haut à {fr(pic['prix_median'], 2)} €/L "
     f"le {pic['semaine']:%d/%m/%y} ; sur 2021-2023, les 4 changements de remise coïncident "
-    "avec une variation du prix de même sens, et le prix reste en 2023 proche de son niveau "
+    "avec une variation du prix dans le sens attendu, et le prix reste en 2023 proche de son niveau "
     "de 2022 (1,865 contre 1,895 €/L)."
 )
 st.sidebar.caption(
@@ -440,11 +440,8 @@ else:
     style_graphique(fig, ax, SOURCE_GRAPHIQUE)
     afficher_graphique(fig)
     st.caption(
-        "Les barres et les métriques suivent les filtres. Sur 2021-2023 sans filtre : les "
-        "écarts entre jours de la semaine (±0,3 ct/L) sont de l'ordre de la précision des "
-        "prix publiés, les données ne permettent pas de conclure (QA-2.3). "
-        "H-4 (juillet et août plus chers) : infirmée sur 2021-2023 sans filtre, juillet "
-        "au-dessus de la médiane de l'année 1 fois sur 3, août 2 fois sur 3."
+        "H-4 infirmée : juillet et août ne sont pas plus chers chaque année "
+        "(2021-2023, sans filtre)."
     )
 
 # --- Où : classement visuel des communes (QA-1.1, QA-1.2, QA-3.3) ---
@@ -735,13 +732,8 @@ if not CHEMIN_CONTOURS.exists():
 else:
     contours = charger_contours()
     st.markdown(
-        "**Comment lire les cartes** : chaque département est tracé avec son code. Sur la "
-        "première carte, la couleur et le chiffre sont son prix médian du gazole (plus sombre "
-        "= moins cher). Sur la seconde, chaque marqueur rouge est l'une des 5 communes les "
-        "moins chères (au moins 5 stations, D-08) : sa lettre est la même que dans la liste à "
-        "droite, et il est placé au plus près de la position moyenne de ses stations, parfois "
-        "un peu décalé dans le centre de la région. Les communes les plus chères sont dans le "
-        "tableau « Détails complets »."
+        "**Lecture** : plus la couleur est sombre, moins le gazole est cher ; "
+        "les lettres repèrent les communes les moins chères."
     )
     legende_departements = " · ".join(
         f"**{code}** {nom}" for code, nom in NOMS_DEPARTEMENTS.items()
@@ -809,10 +801,8 @@ else:
     )
 
 st.caption(
-    "H-2 (Paris plus cher que la grande couronne) : confirmée sur 2021-2023 sans filtre, "
-    "75 le plus cher chaque année. À nuancer : le 92 n'est qu'à 0,5 à 2,3 cts/L de Paris "
-    "selon l'année, et l'écart avec la grande couronne tombe à 3,4-4,2 cts/L en 2022 "
-    "(12,6 à 14,9 cts/L en 2021 et en 2023)."
+    "H-2 confirmée : Paris est le département le plus cher chaque année "
+    "(2021-2023, sans filtre)."
 )
 
 with st.expander("Détails complets des communes et départements"):
@@ -900,11 +890,8 @@ if autoroute_ok:
     style_graphique(fig, ax, SOURCE_GRAPHIQUE)
     afficher_graphique(fig)
     st.caption(
-        "H-1 (gazole plus cher sur autoroute) : confirmée sur 2021-2023 sans filtre, "
-        "plus cher 153 semaines sur 157. L'écart baisse dès le T1 2022 (+8,8 cts/L), avant "
-        "la remise du 01/04, puis tombe à +1,05 cts/L au T4 2022, avec 4 semaines "
-        "négatives consécutives en octobre 2022 (QA-3.2) : les données n'en établissent "
-        "pas la cause."
+        "H-1 confirmée : plus cher sur autoroute 153 semaines sur 157 "
+        "(2021-2023, sans filtre)."
     )
 else:
     st.subheader("Autoroute : écart non calculable avec ces filtres")
@@ -1038,10 +1025,8 @@ for _, periode in periodes.iterrows():
     )
 
 st.caption(
-    "H-3 (les prix de 2022 intègrent la remise) : nuancée sur 2021-2023 sans filtre, "
-    "4 changements de montant sur 4 de même sens, 3 sur 4 d'ampleur comparable à la remise "
-    "(seuil fixé après examen des résultats ; ces 3 variations valent 1,5 à 1,7 fois la "
-    "remise). Ce sont des coïncidences datées, pas des causes (EF-08)."
+    "H-3 nuancée : prix dans le sens attendu pour 4 changements de remise sur 4, "
+    "3 sur 4 d'ampleur comparable (2021-2023, sans filtre)."
 )
 
 # --- Pied de page : limites visibles (TB-05), source (CDC §13), export (TB-08) ---
@@ -1070,6 +1055,22 @@ with col_p2.popover("Détails", width="stretch"):
         "saisonnalité démontrée.\n"
         "- **Grille hebdomadaire (ANO-17)** : une semaine à cheval sur deux années est "
         "rattachée à l'année de son dimanche.\n\n"
+        "**Nuances des hypothèses** (2021-2023, sans filtre)\n"
+        "- **H-1** : l'écart baisse dès le T1 2022 (+8,8 cts/L), avant la remise du 01/04, "
+        "puis tombe à +1,05 cts/L au T4 2022, avec 4 semaines négatives consécutives en "
+        "octobre (QA-3.2) ; les données n'en établissent pas la cause.\n"
+        "- **H-2** : le 92 n'est qu'à 0,5 à 2,3 cts/L de Paris selon l'année ; l'écart avec "
+        "la grande couronne est de 3,4 à 4,2 cts/L en 2022, contre 12,6 à 14,9 cts/L en "
+        "2021 et en 2023.\n"
+        "- **H-3** : sens attendu = le prix baisse quand la remise augmente, et inversement ; "
+        "seuil « comparable » fixé après examen des résultats ; les 3 variations "
+        "retenues valent 1,5 à 1,7 fois la remise. Coïncidences datées, pas des causes "
+        "(EF-08).\n"
+        "- **H-4** : juillet est au-dessus de la médiane de l'année 1 fois sur 3, août 2 fois "
+        "sur 3 ; les écarts entre jours (±0,3 ct/L) sont de l'ordre de la précision des prix "
+        "publiés (QA-2.3).\n"
+        "- **Cartes** : une lettre peut être un peu décalée dans le centre de la région pour "
+        "rester lisible ; communes d'au moins 5 stations seulement (D-08).\n\n"
         f"{SOURCE}."
     )
 col_p3.download_button(
