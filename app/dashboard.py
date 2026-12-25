@@ -896,7 +896,7 @@ if autoroute_ok:
         f"Trimestre (≥ {par_trimestre['nb_a_min'].min():.0f} stations d'autoroute "
         "chaque semaine)"
     )
-    ax.set_ylabel("Écart A − R (cts/L)")
+    ax.set_ylabel("Surcoût autoroute (cts/L)")
     style_graphique(fig, ax, SOURCE_GRAPHIQUE)
     afficher_graphique(fig)
     st.caption(
