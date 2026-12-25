@@ -326,6 +326,37 @@ else:
 
 # --- En-tête et synthèse ---
 st.title("Prix du gazole en Île-de-France")
+
+# --- Chiffres clés : une carte par question du commanditaire (TB-01) ---
+col_ou, col_quand, col_autoroute, col_choc = st.columns(4)
+
+if len(par_departement) > 1:
+    titre_ou = "Où : département le moins cher"
+    contexte_ou = (
+        f"{fr(plus_cher['ecart_cts'])} cts/L de moins que le {plus_cher['departement']}"
+    )
+else:
+    titre_ou = "Où : département choisi"
+    contexte_ou = "un seul département sélectionné"
+prix_ou = f"{fr(moins_cher['prix_median'], 3)} €/L"
+carte_kpi(col_ou, titre_ou, moins_cher["departement"], [prix_ou, contexte_ou])
+
+# Une seule année ne permet aucune comparaison : on affiche « — » plutôt que 0
+valeur_quand, contexte_quand = "—", "il faut au moins deux années"
+if nb_annees >= 2:
+    valeur_quand = f"{len(mois_au_dessus) + len(mois_en_dessous)} mois"
+    contexte_quand = f"du même côté de la médiane sur {nb_annees} années"
+carte_kpi(col_quand, "Quand : mois réguliers", valeur_quand, [contexte_quand])
+
+valeur_autoroute, contexte_autoroute = "—", "pas assez de stations (D-19)"
+if autoroute_ok:
+    valeur_autoroute = f"{fr(surcout_cts, signe=True)} cts/L"
+    contexte_autoroute = f"soit {euros(surcout_cts, volume)}"
+carte_kpi(col_autoroute, "Autoroute : surcoût médian", valeur_autoroute, [contexte_autoroute])
+
+valeur_choc = f"{fr(pic['prix_median'], 2)} €/L"
+carte_kpi(col_choc, "Choc : prix au plus haut", valeur_choc, [f"le {pic['semaine']:%d/%m/%Y}"])
+
 # Une ligne par question du commanditaire, dans l'ordre de la page : quand, où, autoroute, choc.
 # Les valeurs sont calculées sur les filtres ; seule la mention des jours de la semaine
 # (QA-2.3) est fixe, car ce calcul n'est pas filtré
