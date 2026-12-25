@@ -217,7 +217,7 @@
 - **Décision** : le bandeau de 4 cartes en tête de page est supprimé (commit `61ef8ce`). Les chiffres restent visibles dans la phrase « À retenir », dans les sous-titres de chaque section (Quand, Où, Autoroute, Choc), dans les métriques de « Quand » et dans les cartes de « Où ».
 - **Justification** : retrait fait lors de la remise en ordre de la page Quand → Où → Autoroute → Choc (issue #67, PR #70). Il s'écarte de TB-01 tel qu'il était appliqué jusque-là (4 cartes) ; Noé l'a relevé en relecture de la PR #70 et accepte qu'il reste supprimé à condition de le consigner ici.
 - **Alternatives écartées** : non consignées au moment du retrait.
-- **Statut** : Validée par Noé (relecture de la PR #70)
+- **Statut** : Validée par Noé (relecture de la PR #70) ; remplacement proposé par D-30
 
 ## D-29 · Cartes des communes sur les contours des départements (source externe)
 - **Date** : 2026-12-14
@@ -225,3 +225,10 @@
 - **Justification** : en relecture de la PR #70, Noé a refusé la carte en hexagones et demandé une vraie carte avec les contours des départements, où Paris se reconnaît. Le fichier est une source supplémentaire : tracés IGN (Admin Express COG, édition 2018), noms et codes INSEE (millésime 2018), version simplifiée du dépôt `france-geojson` ; Licence Ouverte pour les données IGN (licence du dépôt à vérifier). Il ne sert qu'à l'affichage. Il est cité dans le README et sur chaque carte ; l'accord du commanditaire est demandé par écrit (Q-07, CDC §3). Le code sort du niveau du cours : module `json` (lecture du GeoJSON), module `math` (`cos`, `sin`), trois fonctions de calcul géométrique (`dans_polygone`, `distance_au_bord`, `placer_lettres`), écrites avec de simples boucles `for`, sans `geopandas` ni `numpy`, et pour la carte 1 `plt.get_cmap`, `plt.cm.ScalarMappable`, `plt.Normalize` et `fig.colorbar` (légende du dégradé), absents du cours. Comme `viridis` est une palette du cours, seule la légende de couleur est nouvelle.
 - **Alternatives écartées** : carte en hexagones sans nouvelle source (refusée en relecture) ; deux cartes de communes (les 5 plus chères et les 5 moins chères) sur fond de départements tous de la même couleur, où l'on voit où sont les communes mais pas où c'est moins cher (retour de Noé du 14/12) ; pastilles numérotées reliées à leur commune par un trait (confuses dans le centre dense) ; `geopandas` (hors cours et dépendance en plus).
 - **Statut** : Proposée (Samuel), en attente de l'accord du commanditaire (Q-07) ; la PR #70 n'est pas fusionnée avant sa réponse
+
+## D-30 · Retour de 4 chiffres clés en tête du tableau de bord (remplace D-28)
+- **Date** : 2026-12-25
+- **Décision** : quatre cartes sont affichées sous le titre, une par question du commanditaire : département le moins cher, nombre de mois réguliers, surcoût autoroute médian, prix médian au plus haut. Elles suivent les filtres et affichent « — » quand le calcul n'est pas possible (moins de deux années, ou moins de 5 stations d'autoroute, D-19). La section « À retenir » passe en bas de page, comme conclusion. Les légendes H-1 à H-4 tiennent en une phrase ; leurs nuances sont dans « Détails ».
+- **Justification** : TB-01 demande 3 à 5 indicateurs clés sur la page d'accueil. Depuis D-28, ceux du haut de page n'étaient plus que dans « À retenir », que la relecture de la PR #70 demande de placer en bas : sans les cartes, il n'en restait aucun en tête.
+- **Alternatives écartées** : garder « À retenir » en haut (trop de texte à lire en projection) ; `st.metric` (son contexte est dans une bulle d'aide, invisible en projection), remplacé par `carte_kpi()`, déjà utilisée dans la section « Où ».
+- **Statut** : Proposée (Samuel), à valider par Hafsa et Thikana

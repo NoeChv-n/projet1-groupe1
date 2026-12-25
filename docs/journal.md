@@ -31,6 +31,13 @@ _Les plus récentes en haut. Format produit par le LLM avec le mot « clôture �
 > **Ce qu'il ne remplace pas** : les décisions vont dans `decisions.md`, les anomalies dans `anomalies.md`, les questions au commanditaire dans `questions.md`. Ici on **renvoie** vers ces fichiers, on ne recopie pas.
 > **Règles** : l'entrée de journal est commitée dans la même PR que le travail qu'elle décrit. En cas de conflit sur ce fichier, on garde les deux blocs.
 
+### 2026-12-25 · Samuel · Tableau de bord et démonstration · Issue #67
+- **Fait** : 4 chiffres clés en tête de page (TB-01) ; « À retenir » en bas ; axe « Surcoût autoroute (cts/L) » ; textes raccourcis, nuances dans « Détails » ; formulation de H-3 corrigée (« sens attendu » : le prix baisse quand la remise augmente).
+- **Décisions** : D-30 (retour des chiffres clés, remplace D-28), proposée → déjà dans decisions.md
+- **Anomalies** : aucune
+- **Bloquant / question** : réponse à Q-07 attendue avant de fusionner la PR #70 ; nouveau relecteur à trouver (départ de Noé) ; TB-06 à mesurer sur l'ordinateur du jour J (8 s chez Samuel, 30 à 45 s chez Thikana le 06/12)
+- **Prochaine étape** : pousser la branche et demander la relecture de Hafsa ou Thikana
+
 ### 2026-12-14 · Samuel · Responsable données · Issue #67
 - **Fait** : relecture de Noé sur la PR #70 traitée : années d'un seul mois ignorées dans « Quand » (bug du filtre 2022) ; titres et légendes alignés sur 03_analyse ; « À retenir » réécrit comme réponse au commanditaire ; cartes en hexagones remplacées par une carte des prix médians par département (dégradé viridis, code et prix dans chaque contour) et une carte des 5 communes les moins chères (marqueurs a à e), sur un fichier de contours IGN ; ligne Choc de « À retenir » alignée sur 03_analyse ; départ de la courbe à 1,31 €/L (première semaine entière) comme dans le notebook.
 - **Décisions** : D-29 (cartes sur contours : prix par département + 5 communes les moins chères, suppression du tableau des hypothèses) → reportée dans decisions.md
