@@ -794,7 +794,7 @@ else:
                 )
     st.caption(
         f"{nb_sans_position} station(s) sur {len(prix_par_station)} sans coordonnées "
-        "(stations absentes du flux actuel, ANO-13) : elles ne sont pas affichées et leurs "
+        "(surtout des stations absentes du flux actuel, ANO-13) : elles ne sont pas affichées et leurs "
         "communes peuvent manquer. Position d'une commune = moyenne des positions de ses "
         "stations. Contours des départements : IGN, Admin Express COG 2018 (tracés simplifiés, "
         "dépôt france-geojson de G. David), Licence Ouverte."
@@ -1009,9 +1009,10 @@ for bord in ax.spines.values():
     bord.set_color(COULEUR_TEXTE)
 afficher_graphique(fig)
 st.caption(
-    "La frise situe les événements dans le temps : elle n'explique pas les variations du "
-    "prix. Sur 2021-2023 sans filtre, les fortes hausses de mars, juin et octobre 2022 ne "
-    "coïncident avec aucun événement de la liste sourcée (QA-4.2)."
+    "La frise situe les événements, elle n'explique pas les prix. En 2022, les fortes "
+    "hausses de mars, juin et octobre ne coïncident avec aucun changement de la remise de "
+    "l'État. Celles de début mars et d'octobre coïncident avec l'invasion de l'Ukraine et "
+    "les grèves des raffineries (QA-4.2, sans filtre)."
 )
 
 # Libellé et source cliquable de chaque période
@@ -1034,7 +1035,7 @@ col_p1, col_p2, col_p3 = st.columns([6, 1, 1], vertical_alignment="center")
 col_p1.markdown(
     "⚠️ **Limites** : stations fermées sans ville (ANO-13) ; prix 2021 remis à l'échelle "
     "(ANO-06) ; première semaine de 2021 (3 jours) écartée de la courbe ; remise à la pompe "
-    "en 2022 ; seulement trois années, dont 2022 est très particulière ; communes classées sur 5 à 7 stations ; une coïncidence avec un "
+    "en 2022 ; seulement trois années, dont 2022 est très particulière ; communes classées souvent sur 5 à 7 stations ; une coïncidence avec un "
     "événement ne prouve pas un lien de cause. Voir « Détails »."
 )
 with col_p2.popover("Détails", width="stretch"):
