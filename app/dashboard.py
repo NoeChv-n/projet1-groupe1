@@ -384,7 +384,6 @@ lignes_synthese.append(
     "avec une variation du prix de même sens, et le prix reste en 2023 proche de son niveau "
     "de 2022 (1,865 contre 1,895 €/L)."
 )
-st.info("**À retenir**\n\n" + "\n".join(lignes_synthese))
 st.sidebar.caption(
     "Filtre par semaines entières, datées du dimanche : "
     f"du {prix_filtre['semaine'].min():%d/%m/%Y} au {prix_filtre['semaine'].max():%d/%m/%Y} · "
@@ -396,7 +395,7 @@ st.sidebar.caption(
 if ecarts_mensuels.empty:
     st.subheader("Quand : pas assez de données pour comparer les mois")
 else:
-    # Titre court : « À retenir » donne déjà la phrase complète juste au-dessus
+    # Titre court : la phrase complète est dans « À retenir », en bas de page
     st.subheader(f"Quand : {phrase_quand.split(' ; ')[0]}")
     plus_haut = ecarts_mensuels.loc[ecarts_mensuels["ecart_cts"].idxmax()]
     plus_bas = ecarts_mensuels.loc[ecarts_mensuels["ecart_cts"].idxmin()]
@@ -1080,3 +1079,6 @@ col_p3.download_button(
     mime="text/csv",
     width="stretch",
 )
+
+# --- Conclusion : la réponse au commanditaire, après les graphiques qui la justifient ---
+st.info("**À retenir**\n\n" + "\n".join(lignes_synthese))
