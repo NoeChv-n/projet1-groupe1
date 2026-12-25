@@ -31,6 +31,27 @@ _Les plus récentes en haut. Format produit par le LLM avec le mot « clôture �
 > **Ce qu'il ne remplace pas** : les décisions vont dans `decisions.md`, les anomalies dans `anomalies.md`, les questions au commanditaire dans `questions.md`. Ici on **renvoie** vers ces fichiers, on ne recopie pas.
 > **Règles** : l'entrée de journal est commitée dans la même PR que le travail qu'elle décrit. En cas de conflit sur ce fichier, on garde les deux blocs.
 
+### 2026-12-25 · Samuel · Tableau de bord et démonstration · Issue #67
+- **Fait** : 4 chiffres clés en tête de page (TB-01) ; « À retenir » en bas ; axe « Surcoût autoroute (cts/L) » ; textes raccourcis, nuances dans « Détails » ; formulation de H-3 corrigée (« sens attendu » : le prix baisse quand la remise augmente).
+- **Décisions** : D-30 (retour des chiffres clés, remplace D-28), proposée → déjà dans decisions.md
+- **Anomalies** : aucune
+- **Bloquant / question** : réponse à Q-07 attendue avant de fusionner la PR #70 ; nouveau relecteur à trouver (départ de Noé) ; TB-06 à mesurer sur l'ordinateur du jour J (8 s chez Samuel, 30 à 45 s chez Thikana le 06/12)
+- **Prochaine étape** : pousser la branche et demander la relecture de Hafsa ou Thikana
+
+### 2026-12-14 · Samuel · Responsable données · Issue #67
+- **Fait** : relecture de Noé sur la PR #70 traitée : années d'un seul mois ignorées dans « Quand » (bug du filtre 2022) ; titres et légendes alignés sur 03_analyse ; « À retenir » réécrit comme réponse au commanditaire ; cartes en hexagones remplacées par une carte des prix médians par département (dégradé viridis, code et prix dans chaque contour) et une carte des 5 communes les moins chères (marqueurs a à e), sur un fichier de contours IGN ; ligne Choc de « À retenir » alignée sur 03_analyse ; départ de la courbe à 1,31 €/L (première semaine entière) comme dans le notebook.
+- **Décisions** : D-29 (cartes sur contours : prix par département + 5 communes les moins chères, suppression du tableau des hypothèses) → reportée dans decisions.md
+- **Anomalies** : aucune
+- **Bloquant / question** : accord du commanditaire sur les contours à obtenir (Q-07, à envoyer par Noé), PR #70 non fusionnée avant ; licence du dépôt `france-geojson` à vérifier ; TB-01 confirmé par Noé (page sans bandeau, D-28) ; reformulation de H-3 (EF-05) à confirmer ; temps de chargement (TB-06) mesuré à environ 8 s (< 10 s)
+- **Prochaine étape** : faire envoyer Q-07 par Noé et vérifier la licence ; ne pas fusionner la PR #70 avant la réponse
+
+### 2026-12-13 · Samuel · Responsable données · Issue #67
+- **Fait** : tableau de bord relu avec Noé (PR #70) : thème clair, page ordonnée Quand, Où, Autoroute, Choc ; « Quand » aligné sur 03_analyse ; section Où : deux cartes en hexagones (prix médian par zone, 5 classes) avec les 5 communes les plus chères et les 5 moins chères numérotées, sans nouvelle source ; frise des chocs 2022 ; verdicts H-1 à H-4 dans les légendes (tableau des hypothèses supprimé). ruff OK, pytest 7 réussis.
+- **Décisions** : D-27 et D-28 déjà dans decisions.md ; suppression du tableau des hypothèses et carte en hexagones à la place des nuages de points → à reporter dans decisions.md
+- **Anomalies** : aucune
+- **Bloquant / question** : à confirmer par Noé : carte en hexagones à la place du nuage de points demandé, chiffres clés en tête de page (TB-01), reformulation de H-3 (EF-05) ; temps de chargement (TB-06) à remesurer
+- **Prochaine étape** : mesurer le temps de chargement puis traiter la relecture de Noé sur la PR #70
+
 ### 2026-12-10 · Hafsa · Responsable dépôt · Issue #68
 - **Fait** : sources et libellés de `evenements_chocs_2022()` alignés sur les communiqués officiels TotalEnergies (résultats T3 2022 pour le 15/11, le 16/11 et le 31/12), tableau « Autres événements 2022 » réparé (`docs/questions.md`), reformatage retiré de `decisions.md` et `journal.md`, `ruff` et `pytest` vérifiés.
 - **Décisions** : D-26 (borne indicative du 2022-10-20 pour la fin des grèves des raffineries, proposée) → déjà dans `docs/decisions.md`, à valider en équipe.

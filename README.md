@@ -32,6 +32,11 @@ Toute modification ultérieure des questions est soumise par écrit au commandit
 - **Date de téléchargement** : 2026-10-28
 - **Dernière mise à jour des données (producteur)** : 18/04/2024 (en-tête HTTP des fichiers annuels 2021 à 2023)
 - **Périmètre retenu** : Île-de-France, 2021 à 2023, gazole, validé par le commanditaire le 28/10/2026 (D-06, D-07, Q-06)
+- **Source supplémentaire (cartes du tableau de bord)** : contours des départements d'Île-de-France, fichier `data/external/departements_idf.geojson` (9 Ko, versionné).
+  - **Producteur** : IGN pour les tracés (Admin Express COG, édition 2018) et INSEE pour les noms et codes (millésime 2018), dans une version simplifiée diffusée par le dépôt [`france-geojson`](https://github.com/gregoiredavid/france-geojson) de Grégoire David.
+  - **Licence** : Licence Ouverte (données IGN Admin Express). Licence propre du dépôt `france-geojson` à vérifier avant fusion.
+  - **Ajouté au dépôt** : 13/12/2026 (commit `22071ed`).
+  - **Statut** : demande d'accord au commanditaire à envoyer (Q-07, `docs/questions.md`). La PR #70 n'est pas fusionnée avant sa réponse (CDC §3).
 
 ## Installation
 Prérequis : Python 3.11 ou plus, Git.
@@ -77,9 +82,12 @@ Ordre d'exécution (D-12). Chaque notebook : Restart + Run All.
 | 5 | `notebooks/03_analyse.ipynb` | 4 graphiques dans `figures/` |
 | 6 | `streamlit run app/dashboard.py` | tableau de bord dans le navigateur |
 
+Le fichier `data/external/departements_idf.geojson` (contours des cartes de l'étape 6) est versionné : il n'y a aucune étape de téléchargement. S'il manque, le tableau de bord affiche « Cartes indisponibles » à la place des cartes.
+
 ### Écarts par rapport à l'annexe B du CDC
 - `notebooks/` : plusieurs notebooks au lieu d'un seul `01_exploration.ipynb`, un propriétaire par fichier (D-12).
 - `figures/` : graphiques des hypothèses H-1 à H-4, produits par `03_analyse` et versionnés (D-23).
+- `data/external/` : contours des départements pour les cartes du tableau de bord (source supplémentaire, Q-07).
 
 ## Résultats principaux
 À compléter en fin de projet (3 à 5 constats).
