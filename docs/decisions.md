@@ -205,7 +205,7 @@
 - **Alternatives écartées** : laisser `date_fin` vide (empêche le tracé de la période sur le graphique) ; présenter le `2022-10-20` comme une date officielle certaine (inexact).
 - **Statut** : Proposée (Hafsa), à valider en équipe
 
-## D-28 · Mise à jour des rôles de l'équipe
+## D-31 · Mise à jour des rôles de l'équipe
 - **Date** : 2026-12-26
 - **Décision** : Thikana Mageswaran reprend le rôle de chef de projet par intérim, à la place de Noé Chauvin.
 - **Justification** : Noé a quitté l'équipe le 2026-12-20, avant la soutenance du 2027-01-04. Il faut une personne pour coordonner la livraison et rester l'interlocutrice unique du commanditaire.

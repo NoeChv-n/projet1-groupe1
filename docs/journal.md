@@ -2,7 +2,7 @@
 
 _Mis à jour par le chef de projet au début de chaque semaine école et après chaque point à distance. 15 lignes maximum._
 
-- **Semaine / jalon** : S50 · J4 Livraison · soutenance le 11/12 au plus tard · tag attendu : `v1.0`
+- - **Semaine / jalon** : S52 · J4 Livraison · soutenance le 04/01/2027 · tag attendu : `v1.0`
 - **Tags** : `v0.1` et `v0.2` posés le 16/11 en retard (D-14) ; `v0.3` posé le 05/12 sur `48390a7`, sans le tableau de bord bêta (D-25)
 - **Prochaine échéance** : `v1.0` : tableau de bord, README final, recommandations, soutenance (L4) et post-mortem (L5)
 - **Périmètre retenu** : Île-de-France, 2021-2023, gazole (D-06, D-07)
@@ -33,7 +33,7 @@ _Les plus récentes en haut. Format produit par le LLM avec le mot « clôture �
 
 ### 2026-12-26 · Thikana · Cheffe de projet par intérim · Mise à jour des rôles
 - **Fait** : tableaux des rôles mis à jour (README et journal) ; issues de Noé réattribuées ; date de soutenance corrigée.
-- **Décisions** : D-27 (mise à jour des rôles), proposée → dans `docs/decisions.md`
+- **Décisions** : D-31 (mise à jour des rôles), proposée → dans `docs/decisions.md`
 - **Anomalies** : aucune
 - **Bloquant / question** : réponse du commanditaire à Q-07 attendue avant de fusionner la PR #70
 - **Prochaine étape** : faire relire cette PR par Samuel
