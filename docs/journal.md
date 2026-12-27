@@ -2,7 +2,7 @@
 
 _Mis à jour par le chef de projet au début de chaque semaine école et après chaque point à distance. 15 lignes maximum._
 
-- - **Semaine / jalon** : S52 · J4 Livraison · soutenance le 04/01/2027 · tag attendu : `v1.0`
+- **Semaine / jalon** : S52 · J4 Livraison · soutenance le 04/01/2027 · tag attendu : `v1.0`
 - **Tags** : `v0.1` et `v0.2` posés le 16/11 en retard (D-14) ; `v0.3` posé le 05/12 sur `48390a7`, sans le tableau de bord bêta (D-25)
 - **Prochaine échéance** : `v1.0` : tableau de bord, README final, recommandations, soutenance (L4) et post-mortem (L5)
 - **Périmètre retenu** : Île-de-France, 2021-2023, gazole (D-06, D-07)
@@ -12,13 +12,13 @@ _Mis à jour par le chef de projet au début de chaque semaine école et après 
 
 | Membre             | GitHub          | Rôle (S52)                              | Issues              |
 | ------------------ | --------------- | --------------------------------------- | ------------------- |
-| Thikana Mageswaran | @Thikana17      | Cheffe de projet par intérim (D-31)     | #57, #58, #59 à #61 |
+| Thikana Mageswaran | @Thikana17      | Cheffe de projet par intérim (D-31)     |  #57, #59 à #61
 | Samuel Sanvee      | @Samolo007      | Responsable données et tableau de bord  | #67, #59 à #61      |
 | Hafsa Aboulfaid    | @aboulfaidhafsa | Responsable dépôt                       | #47, #59 à #61      |
 | Noé Chauvin        | @NoeChv-n       | A quitté l'équipe le 20/12              |                     |
 
 **Fait** : jointure (#35) ; H-1 à H-3 testées (#41, #42, #43) ; `03_analyse` exécutable de bout en bout (#44) ; `v0.3` posé (#46) ; tableau de bord bêta fusionné le 06/12 (#45, PR #63 et #66)
-**En cours** : chocs de 2022 (#56) ; recommandations (#57) ; README (#58) ; soutenance (#59)
+**En cours** : recommandations (#57) ; soutenance (#59)
 **Bloquants** : tableau de bord absent de `v0.3` (fusionné après le tag, D-25) ; D-19 à D-25 à valider (#47)
 
 ---
