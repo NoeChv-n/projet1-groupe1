@@ -46,7 +46,7 @@
 - **Décision** : QA-1 compare les départements et les communes ; la distinction rural / urbain n'est pas traitée.
 - **Justification** : les données ne contiennent pas cette information ; il faudrait une source externe (grille de densité INSEE), soumise à accord écrit du commanditaire (CDC §3). Charge jugée trop lourde pour une première prestation.
 - **Alternatives écartées** : grille de densité INSEE (source supplémentaire, jointure en plus).
-- **Statut** : Proposée, à valider en équipe
+- **Statut** : Validée en équipe le 2026-12-27 (commentaire sur #47)
 
 ## D-06 · Analyse centrée sur le gazole
 - **Date** : 2026-10-27
@@ -71,21 +71,21 @@
 - **Décision** : une commune n'entre dans le classement de QA-1.2 que si elle compte au moins 5 stations distribuant du gazole sur la période. Paris est traité comme une seule commune (codes postaux 75001 à 75020 regroupés).
 - **Justification** : en dessous de 5 stations, une seule station suffit à déplacer fortement la médiane, et le classement mesurerait alors une station plutôt qu'une commune (demande du commanditaire, Q-05). Le seuil est confirmé après comptage : il doit laisser au moins 10 communes classables pour présenter les 5 moins chères et les 5 plus chères. Le nombre de communes retenues et exclues est indiqué à côté du classement.
 - **Alternatives écartées** : aucun seuil (classement dominé par les communes à une station) ; seuil de 10 (risque d'exclure presque toute la grande couronne, à vérifier au comptage).
-- **Statut** : Proposée, valeur à confirmer après comptage des stations (issue #6)
+- **Statut** : Validée en équipe le 2026-12-27 (commentaire sur #47) — comptage confirmé : 19 communes au seuil de 5 stations (PR #54)
 
 ## D-09 · Écarts exprimés en euros pour un volume de référence
 - **Date** : 2026-10-28
 - **Décision** : en plus des cts/L et du %, chaque écart est exprimé en euros pour 100 litres de gazole.
 - **Justification** : demande du commanditaire (Q-05). Avec 100 L, la conversion est immédiate (1 ct/L = 1 € pour 100 L), ce qui reste lisible par un non-spécialiste ; le résultat se transpose ensuite à n'importe quel volume de flotte.
 - **Alternatives écartées** : volume d'un plein de poids lourd ou consommation annuelle d'une flotte (nécessite une source externe, soumise à accord écrit du commanditaire, CDC §3).
-- **Statut** : Proposée, à valider en équipe
+- **Statut** : Validée en équipe le 2026-12-27 (commentaire sur #47)
 
 ## D-10 · Format du flux v2 : CSV data.gouv.fr
 - **Date** : 2026-10-28
 - **Décision** : la description des stations est lue depuis la version CSV du flux v2 publiée sur data.gouv.fr ; l'historique annuel reste en XML (imposé, Q-06).
 - **Justification** : format libre pour le flux v2 (Q-06). Même identifiant `id`, même échelle de coordonnées et même code `pop` que l'historique, donc jointure EF-06 directe. Le CSV apporte `Département`, `code_departement` et `Région`, absents de l'historique : la jointure enrichit réellement les données. Lecture avec `pd.read_csv` (vu en cours).
 - **Alternatives écartées** : XML du ministère (structure identique à l'historique, mais la jointure n'ajouterait quasiment aucune information).
-- **Statut** : Proposée, à valider en équipe
+- **Statut** : Validée en équipe le 2026-12-27 (commentaire sur #47)
 - Le flux peut être téléchargé en `.csv` ou en `.csv.gz` : `pd.read_csv` détecte la compression d'après l'extension, aucun traitement particulier n'est nécessaire dans `charger_stations()`.
 
 ## D-11 · Contrat de données des tables nettoyées
@@ -95,7 +95,7 @@
   - `data/processed/stations_idf.parquet` : `id_station` (str), `code_postal` (str), `departement` (str), `ville` (str), `implantation` (str), `latitude` (float, degrés), `longitude` (float, degrés)
 - **Justification** : 4 personnes codent en parallèle (QC-03) ; mêmes noms et mêmes types pour la jointure (EF-06) ; un seul carburant (D-06), donc pas besoin de format large ; Parquet pour tenir sur 8 Go (ET-05).
 - **Alternatives écartées** : format large (une colonne par carburant), inutile avec le seul gazole ; identifiant en entier, qui crée un risque d'échec de jointure entre XML et CSV.
-- **Statut** : Proposée (Noé), à valider en relecture de #8
+- **Statut** : Validée en équipe le 2026-12-27 (commentaire sur #47)
 
 ## D-12 · Organisation des notebooks
 - **Date** : 2026-10-28
@@ -155,53 +155,53 @@
 - **Décision** : pour comparer les jours de la semaine, chaque station reçoit un prix par jour : le dernier prix publié dans la journée, sinon le dernier prix connu de la station, au plus 7 jours après son dernier relevé.
 - **Justification** : un relevé correspond à une publication de prix, pas à une vente ; les stations publient moins le week-end (dimanche : 9,0 % des relevés et 770 stations, contre environ 905 en semaine), donc la médiane des relevés bruts par jour compare des groupes de stations différents. 7 jours couvrent un cycle complet de semaine ; au-delà, la station a pu fermer.
 - **Alternatives écartées** : médiane des relevés bruts par jour (biaisée, voir ci-dessus) ; remplissage sans limite (prolonge le prix des stations fermées).
-- **Statut** : Proposée (Noé), à valider en équipe
+- **Statut** : Validée en équipe le 2026-12-27 (commentaire sur #47)
 ## D-19 · Seuil minimal de stations d'autoroute par département (QA-3.3)
 - **Date** : 2026-11-19
 - **Décision** : un département n'est interprété dans QA-3.3 que s'il compte au moins 5 stations A (hors station N). Les départements sous le seuil restent dans le tableau avec leurs effectifs, marqués `interprete = False`, et ne sont pas commentés. Le seuil est le paramètre `seuil_stations_a` de `ecart_autoroute_par_departement()`.
 - **Justification** : en dessous de 5 stations A, la médiane hebdomadaire A repose sur une ou deux stations : l'écart mesurerait une station plutôt que l'autoroute du département. Même raisonnement et même valeur que D-08 pour les communes. Le seuil est fixé d'après le nombre de stations A par département (77 : 17, 91 : 9, 78 : 7, 95 : 6, 94 : 3, 93 : 2, 92 : 1) et non d'après les valeurs des écarts. Q-05 demande d'indiquer le nombre de stations derrière chaque comparaison.
 - **Alternatives écartées** : aucun seuil (le 93, avec 2 stations A, serait commenté comme le 77, qui en a 17) ; seuil de 10 (ne garderait que le 77) ; seuil de 3 (garderait le 94, dont la médiane repose sur 3 stations).
-- **Statut** : Proposée (Thikana), à valider en équipe
+- **Statut** : Validée en équipe le 2026-12-27 (commentaire sur #47)
 
 ## D-21 · Seuil « peu de stations » pour les variations hebdomadaires
 - **Date** : 2026-11-20
 - **Décision** : une semaine est signalée « peu de stations » si son nombre de stations est inférieur à 90 % de la médiane des effectifs hebdomadaires de la série (≈ 676 sur 2021-2023). Elle est signalée, pas retirée du classement.
 - **Justification** : l'issue #43 demande de signaler sans interpréter ; seuil relatif à la distribution observée (médiane 751, premier quartile 718) plutôt qu'un chiffre fixe.
 - **Alternatives écartées** : seuil absolu de 700 stations plutôt que seuil relatif à la distribution ; retirer les semaines signalées (perte d'information). Le seuil retenu est fixé d'après la distribution (médiane 751, premier quartile 718). La semaine 2022-10-16 (694 stations) n'est pas signalée mais figure dans le classement ; cette limite est écrite dans la PR.
-- **Statut** : Proposée, à valider en équipe
+- **Statut** : Validée en équipe le 2026-12-27 (commentaire sur #47)
 
 ## D-22 · Règle de coïncidence entre une semaine et un événement de la remise
 - **Date** : 2026-11-20
 - **Décision** : un événement coïncide avec la semaine t si sa date tombe dans la semaine t ou dans la semaine t−1 (la variation entre t−1 et t en garde la trace).
 - **Justification** : un événement en milieu de semaine n'agit qu'en partie sur cette semaine ; formulation descriptive, sans lien causal (QA-4.3).
 - **Alternatives écartées** : événement dans la seule semaine t (rate l'effet de la semaine suivante).
-- **Statut** : Proposée, à valider en équipe
+- **Statut** : Validée en équipe le 2026-12-27 (commentaire sur #47)
 
 ## D-23 · Figures de l'analyse versionnées dans `figures/`
 - **Date** : 2026-11-30
 - **Décision** : les graphiques produits par `03_analyse` sont enregistrés avec `savefig` dans `figures/` à la racine du dépôt, en PNG (150 dpi), et ce dossier est versionné. Nom de fichier : identifiant de l'hypothèse ou de la sous-question, puis l'indicateur (ex. `h4_ecart_mensuel.png`).
 - **Justification** : les figures servent au support de soutenance (L4) et à la lecture du dépôt sans exécuter le notebook, dont les sorties sont effacées avant commit (QC-05). Elles sont légères (quelques centaines de Ko) et entièrement régénérées par Restart + Run All, donc le dépôt reste reproductible. Contrairement à `data/`, elles ne contiennent aucune donnée brute.
 - **Alternatives écartées** : `figures/` dans `.gitignore` (le support L4 dépendrait d'une exécution locale) ; figures dans `docs/` (mélange documents de pilotage et sorties de l'analyse).
-- **Statut** : Proposée (Noé), à valider en équipe
+- **Statut** : Validée en équipe le 2026-12-27 (commentaire sur #47)
 
 ## D-24 · Test de sensibilité de la dispersion : stations présentes au moins 26 semaines (QA-1.3)
 - **Date** : 2026-12-02
 - **Décision** : la dispersion par département et par année (QA-1.3) est recalculée, à titre de contrôle, sur les seules stations qui ont un prix au moins 26 semaines dans l'année (une demi-année). Les chiffres principaux restent ceux calculés sur toutes les stations ; le contrôle sert uniquement à repérer un écart interquartile gonflé par des stations peu présentes.
 - **Justification** : une station présente une ou deux semaines dans l'année a une « médiane annuelle » qui ne reflète que ces semaines (ANO-17). En 2022, année de fortes variations de prix, 8 stations du 75 sont dans ce cas : l'écart interquartile du 75 passe de 18,4 à 7,7 cts/L avec le seuil. Le seuil a été choisi après avoir constaté cette anomalie, ce qui en fait un test de sensibilité et non un filtre de l'analyse.
 - **Alternatives écartées** : retirer ces stations de l'analyse principale (critère fixé après examen des résultats) ; seuil de 52 semaines (exclurait les stations ouvertes ou fermées en cours d'année, qui sont réelles).
-- **Statut** : Proposée (Noé), à valider en équipe
+- **Statut** : Validée en équipe le 2026-12-27 (commentaire sur #47)
 
 ## D-25 · Pose tardive du tag v0.3
 - **Date** : 2026-12-05
 - **Décision** : `v0.3` est posé le 05/12 sur le merge de la PR #55 (`48390a7`), le premier état de `main` qui contient `03_analyse` exécutable de bout en bout. Le tableau de bord bêta (#45, non fusionné) n'y figure pas : sur ce commit, `app/dashboard.py` se lance mais n'affiche qu'un titre.
 - **Justification** : GIT-06 impose un tag par jalon. Le 05/12, la fin de PC3 était passée et #45 n'avait pas de date de fusion. On suit la même règle que D-14 : taguer le premier état de `main` qui contient les livrables du jalon, sans réécrire l'historique. #45 a été fusionnée le lendemain (PR #63, `d74d32d`) : le tag n'est pas déplacé, un tag déjà poussé ne se réécrit pas.
 - **Alternatives écartées** : attendre #45 (date de fusion inconnue le 05/12) ; déplacer `v0.3` sur `d74d32d` après coup (réécrit un tag publié) ; ne pas poser `v0.3` (exigence non remplie).
-- **Statut** : Proposée (Noé), à valider en équipe
+- **Statut** : Validée en équipe le 2026-12-27 (commentaire sur #47)
 
 ## D-26 · Fin des grèves des raffineries de l'automne 2022 : borne indicative au 2022-10-20
 - **Date** : 2026-12-10
 - **Décision** : dans `evenements_chocs_2022()`, fixer `date_fin` au `2022-10-20` pour les grèves des raffineries (début au `2022-09-27`) et préciser dans le libellé qu'il s'agit d'une fin progressive vers la mi-octobre (date indicative).
 - **Justification** : aucune source officielle ne donne une date unique de fin de conflit (reprise progressive selon les sites), mais le tableau de bord (#67) et `variations_hebdo_extremes()` ont besoin d'une borne `date_fin` pour tracer la bande et calculer le chevauchement (D-22, QA-4.3, issue #68).
 - **Alternatives écartées** : laisser `date_fin` vide (empêche le tracé de la période sur le graphique) ; présenter le `2022-10-20` comme une date officielle certaine (inexact).
-- **Statut** : Proposée (Hafsa), à valider en équipe
+- **Statut** : Validée en équipe le 2026-12-27 (commentaire sur #47)
 
