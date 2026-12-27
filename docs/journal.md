@@ -31,6 +31,13 @@ _Les plus récentes en haut. Format produit par le LLM avec le mot « clôture �
 > **Ce qu'il ne remplace pas** : les décisions vont dans `decisions.md`, les anomalies dans `anomalies.md`, les questions au commanditaire dans `questions.md`. Ici on **renvoie** vers ces fichiers, on ne recopie pas.
 > **Règles** : l'entrée de journal est commitée dans la même PR que le travail qu'elle décrit. En cas de conflit sur ce fichier, on garde les deux blocs.
 
+### 2026-12-27 · Hafsa · Responsable dépôt · Issue #47
+- **Fait** : décisions D-05, D-08 à D-11 et D-19 à D-26 passées à « Validée » dans `docs/decisions.md` (comptage de 19 communes reporté dans D-08) ; ligne H-3 et séparateur réparés dans `docs/questions.md` ; fiche ANO-06 précisée dans `docs/anomalies.md` (échelle 2021 non confirmée par le producteur, basée sur l'ordre de grandeur).
+- **Décisions** : D-05, D-08 à D-11 et D-19 à D-26 validées en équipe → reportées dans `docs/decisions.md`.
+- **Anomalies** : ANO-06 complétée.
+- **Bloquant / question** : D-27 à D-30 (PR #70) et D-31 (PR #72) ne sont pas encore dans `main` ; le test sur clone vide et le tag `v1.0` seront faits après fusion de toutes les PR.
+- **Prochaine étape** : ouvrir la PR (Refs #47), approuver et fusionner la PR #71, fermer la PR #52 obsolète, puis finaliser le clone vide et le tag `v1.0` sur le `main` final.
+
 ### 2026-12-10 · Hafsa · Responsable dépôt · Issue #68
 - **Fait** : sources et libellés de `evenements_chocs_2022()` alignés sur les communiqués officiels TotalEnergies (résultats T3 2022 pour le 15/11, le 16/11 et le 31/12), tableau « Autres événements 2022 » réparé (`docs/questions.md`), reformatage retiré de `decisions.md` et `journal.md`, `ruff` et `pytest` vérifiés.
 - **Décisions** : D-26 (borne indicative du 2022-10-20 pour la fin des grèves des raffineries, proposée) → déjà dans `docs/decisions.md`, à valider en équipe.
