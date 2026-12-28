@@ -107,9 +107,9 @@ Le détail et les recommandations au commanditaire sont dans la synthèse statis
 ## Équipe
 Les rôles tournent chaque semaine (sauf chef de projet) ; l'historique est dans `docs/journal.md`.
 
-| Membre | GitHub | Rôle (S47) |
+| Membre | GitHub | Rôle (S52) |
 |---|---|---|
-| Noé Chauvin | @NoeChv-n | Chef de projet (fixe) |
-| Thikana Mageswaran | @Thikana17 | Responsable données |
-| Samuel Sanvee | @Samolo007 | Responsable dépôt |
-| Hafsa Aboulfaid | @aboulfaidhafsa | Responsable restitution |
+| Thikana Mageswaran | @Thikana17 | Cheffe de projet par intérim (D-31) |
+| Samuel Sanvee | @Samolo007 | Responsable données et tableau de bord |
+| Hafsa Aboulfaid | @aboulfaidhafsa | Responsable dépôt |
+| Noé Chauvin | @NoeChv-n | Chef de projet jusqu'au 20/12/2026 |

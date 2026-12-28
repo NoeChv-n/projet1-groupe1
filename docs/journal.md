@@ -2,7 +2,7 @@
 
 _Mis à jour par le chef de projet au début de chaque semaine école et après chaque point à distance. 15 lignes maximum._
 
-- **Semaine / jalon** : S50 · J4 Livraison · soutenance le 11/12 au plus tard · tag attendu : `v1.0`
+- **Semaine / jalon** : S52 · J4 Livraison · soutenance le 04/01/2027 · tag attendu : `v1.0`
 - **Tags** : `v0.1` et `v0.2` posés le 16/11 en retard (D-14) ; `v0.3` posé le 05/12 sur `48390a7`, sans le tableau de bord bêta (D-25)
 - **Prochaine échéance** : `v1.0` : tableau de bord, README final, recommandations, soutenance (L4) et post-mortem (L5)
 - **Périmètre retenu** : Île-de-France, 2021-2023, gazole (D-06, D-07)
@@ -10,15 +10,15 @@ _Mis à jour par le chef de projet au début de chaque semaine école et après 
 
 **Rôles cette semaine**
 
-| Membre             | GitHub          | Rôle (S50)              | Issues                   |
-| ------------------ | --------------- | ----------------------- | ------------------------ |
-| Noé Chauvin        | @NoeChv-n       | Chef de projet (fixe)   | #46, #47, #57, #59 à #61 |
-| Thikana Mageswaran | @Thikana17      | Responsable restitution | #58, #59 à #61           |
-| Samuel Sanvee      | @Samolo007      | Responsable données     | #45, #59 à #61           |
-| Hafsa Aboulfaid    | @aboulfaidhafsa | Responsable dépôt       | #56, #59 à #61           |
+| Membre             | GitHub          | Rôle (S52)                              | Issues              |
+| ------------------ | --------------- | --------------------------------------- | ------------------- |
+| Thikana Mageswaran | @Thikana17      | Cheffe de projet par intérim (D-31)     |  #57, #59 à #61
+| Samuel Sanvee      | @Samolo007      | Responsable données et tableau de bord  | #67, #59 à #61      |
+| Hafsa Aboulfaid    | @aboulfaidhafsa | Responsable dépôt                       | #47, #59 à #61      |
+| Noé Chauvin        | @NoeChv-n       | A quitté l'équipe le 20/12              |                     |
 
 **Fait** : jointure (#35) ; H-1 à H-3 testées (#41, #42, #43) ; `03_analyse` exécutable de bout en bout (#44) ; `v0.3` posé (#46) ; tableau de bord bêta fusionné le 06/12 (#45, PR #63 et #66)
-**En cours** : chocs de 2022 (#56) ; recommandations (#57) ; README (#58) ; soutenance (#59)
+**En cours** : recommandations (#57) ; soutenance (#59)
 **Bloquants** : tableau de bord absent de `v0.3` (fusionné après le tag, D-25) ; D-19 à D-25 à valider (#47)
 
 ---
@@ -30,6 +30,13 @@ _Les plus récentes en haut. Format produit par le LLM avec le mot « clôture �
 > **À quoi sert ce fichier** : c'est la mémoire commune de l'équipe et de nos LLM. Chacun le lit en début de session et y ajoute une entrée en fin de session.
 > **Ce qu'il ne remplace pas** : les décisions vont dans `decisions.md`, les anomalies dans `anomalies.md`, les questions au commanditaire dans `questions.md`. Ici on **renvoie** vers ces fichiers, on ne recopie pas.
 > **Règles** : l'entrée de journal est commitée dans la même PR que le travail qu'elle décrit. En cas de conflit sur ce fichier, on garde les deux blocs.
+
+### 2026-12-26 · Thikana · Cheffe de projet par intérim · Mise à jour des rôles
+- **Fait** : tableaux des rôles mis à jour (README et journal) ; issues de Noé réattribuées ; date de soutenance corrigée.
+- **Décisions** : D-31 (mise à jour des rôles), proposée → dans `docs/decisions.md`
+- **Anomalies** : aucune
+- **Bloquant / question** : réponse du commanditaire à Q-07 attendue avant de fusionner la PR #70
+- **Prochaine étape** : faire relire cette PR par Samuel
 
 ### 2026-12-10 · Hafsa · Responsable dépôt · Issue #68
 - **Fait** : sources et libellés de `evenements_chocs_2022()` alignés sur les communiqués officiels TotalEnergies (résultats T3 2022 pour le 15/11, le 16/11 et le 31/12), tableau « Autres événements 2022 » réparé (`docs/questions.md`), reformatage retiré de `decisions.md` et `journal.md`, `ruff` et `pytest` vérifiés.
