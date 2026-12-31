@@ -232,3 +232,9 @@
 - **Justification** : TB-01 demande 3 à 5 indicateurs clés sur la page d'accueil. Depuis D-28, ceux du haut de page n'étaient plus que dans « À retenir », que la relecture de la PR #70 demande de placer en bas : sans les cartes, il n'en restait aucun en tête.
 - **Alternatives écartées** : garder « À retenir » en haut (trop de texte à lire en projection) ; `st.metric` (son contexte est dans une bulle d'aide, invisible en projection), remplacé par `carte_kpi()`, déjà utilisée dans la section « Où ».
 - **Statut** : Proposée (Samuel), à valider par Hafsa et Thikana
+## D-31 · Mise à jour des rôles de l'équipe
+- **Date** : 2026-12-26
+- **Décision** : Thikana Mageswaran reprend le rôle de chef de projet par intérim, à la place de Noé Chauvin.
+- **Justification** : Noé a quitté l'équipe le 2026-12-20, avant la soutenance du 2027-01-04. Il faut une personne pour coordonner la livraison et rester l'interlocutrice unique du commanditaire.
+- **Alternatives écartées** : laisser le rôle vacant jusqu'à la soutenance.
+- **Statut** : Proposée (Thikana)
