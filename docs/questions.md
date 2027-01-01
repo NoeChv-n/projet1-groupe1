@@ -186,3 +186,14 @@ BENYAMINA Mohamed
 - **Réponse** : le XML n'est imposé que pour l'historique annuel. Pour le flux v2, les deux formats sont acceptés, à condition de justifier le choix dans `docs/decisions.md`. Le périmètre gazole, Île-de-France, 2021-2023 est validé.
 - **Date de la réponse** : 2026-10-28 (écrit)
 - **Conséquence** : réserve « région » de Q-05 levée ; choix du format → D-10.
+
+### Q-07 · Contours des départements pour les cartes du tableau de bord
+
+- **Date de la question** : 2026-12-14 (à envoyer au commanditaire)
+- **Posée par** : Noé Chauvin (interlocuteur unique)
+- **Question** : l'équipe peut-elle utiliser, en plus des prix des carburants, un fichier externe de contours des départements d'Île-de-France pour dessiner la carte des prix médians par département et la carte des communes les moins chères du tableau de bord ? Ce fichier ne sert qu'à l'affichage : il ne modifie ni les questions analytiques, ni les données de prix, ni les calculs.
+- **Source proposée** : tracés IGN (Admin Express COG, édition 2018), noms et codes INSEE (millésime 2018), dans une version simplifiée diffusée par le dépôt public `france-geojson` de Grégoire David. Fichier : `data/external/departements_idf.geojson`. Licence Ouverte pour les données IGN.
+- **Pourquoi** : la carte en hexagones n'a pas été jugée assez lisible lors de la revue de la PR #70 (14/12/2026) : on ne reconnaît ni Paris ni les départements.
+- **Point à vérifier avant l'envoi** : la licence propre du dépôt `france-geojson` (la Licence Ouverte couvre les données IGN d'origine).
+- **Réponse** : en attente
+- **Conséquence** : la PR #70 n'est pas fusionnée tant que la réponse n'est pas reçue (CDC §3). Décision à reporter dans `docs/decisions.md` une fois la réponse reçue.

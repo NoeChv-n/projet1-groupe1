@@ -2,7 +2,7 @@
 
 _Mis à jour par le chef de projet au début de chaque semaine école et après chaque point à distance. 15 lignes maximum._
 
-- **Semaine / jalon** : S50 · J4 Livraison · soutenance le 11/12 au plus tard · tag attendu : `v1.0`
+- **Semaine / jalon** : S52 · J4 Livraison · soutenance le 04/01/2027 · tag attendu : `v1.0`
 - **Tags** : `v0.1` et `v0.2` posés le 16/11 en retard (D-14) ; `v0.3` posé le 05/12 sur `48390a7`, sans le tableau de bord bêta (D-25)
 - **Prochaine échéance** : `v1.0` : tableau de bord, README final, recommandations, soutenance (L4) et post-mortem (L5)
 - **Périmètre retenu** : Île-de-France, 2021-2023, gazole (D-06, D-07)
@@ -10,16 +10,16 @@ _Mis à jour par le chef de projet au début de chaque semaine école et après 
 
 **Rôles cette semaine**
 
-| Membre             | GitHub          | Rôle (S50)              | Issues                   |
-| ------------------ | --------------- | ----------------------- | ------------------------ |
-| Noé Chauvin        | @NoeChv-n       | Chef de projet (fixe)   | #46, #47, #57, #59 à #61 |
-| Thikana Mageswaran | @Thikana17      | Responsable restitution | #58, #59 à #61           |
-| Samuel Sanvee      | @Samolo007      | Responsable données     | #45, #59 à #61           |
-| Hafsa Aboulfaid    | @aboulfaidhafsa | Responsable dépôt       | #56, #59 à #61           |
+| Membre             | GitHub          | Rôle (S52)                              | Issues              |
+| ------------------ | --------------- | --------------------------------------- | ------------------- |
+| Thikana Mageswaran | @Thikana17      | Cheffe de projet par intérim (D-31)     |  #57, #59 à #61
+| Samuel Sanvee      | @Samolo007      | Responsable données et tableau de bord  | #67, #59 à #61      |
+| Hafsa Aboulfaid    | @aboulfaidhafsa | Responsable dépôt                       | #47, #59 à #61      |
+| Noé Chauvin        | @NoeChv-n       | A quitté l'équipe le 20/12              |                     |
 
 **Fait** : jointure (#35) ; H-1 à H-3 testées (#41, #42, #43) ; `03_analyse` exécutable de bout en bout (#44) ; `v0.3` posé (#46) ; tableau de bord bêta fusionné le 06/12 (#45, PR #63 et #66)
-**En cours** : chocs de 2022 (#56) ; recommandations (#57) ; README (#58) ; soutenance (#59)
-**Bloquants** : tableau de bord absent de `v0.3` (fusionné après le tag, D-25) ; D-19 à D-25 à valider (#47)
+**En cours** : recommandations (#57) ; soutenance (#59)
+**Bloquants** : tableau de bord absent de `v0.3` (fusionné après le tag, D-25) ; votes restants sur D-25 à D-31 (#47)
 
 ---
 
@@ -32,11 +32,39 @@ _Les plus récentes en haut. Format produit par le LLM avec le mot « clôture �
 > **Règles** : l'entrée de journal est commitée dans la même PR que le travail qu'elle décrit. En cas de conflit sur ce fichier, on garde les deux blocs.
 
 ### 2026-12-27 · Hafsa · Responsable dépôt · Issue #47
-- **Fait** : décisions D-05, D-08 à D-11 et D-19 à D-26 passées à « Validée » dans `docs/decisions.md` (comptage de 19 communes reporté dans D-08) ; ligne H-3 et séparateur réparés dans `docs/questions.md` ; fiche ANO-06 précisée dans `docs/anomalies.md` (échelle 2021 non confirmée par le producteur, basée sur l'ordre de grandeur).
-- **Décisions** : D-05, D-08 à D-11 et D-19 à D-26 validées en équipe → reportées dans `docs/decisions.md`.
-- **Anomalies** : ANO-06 complétée.
-- **Bloquant / question** : D-27 à D-30 (PR #70) et D-31 (PR #72) ne sont pas encore dans `main` ; le test sur clone vide et le tag `v1.0` seront faits après fusion de toutes les PR.
-- **Prochaine étape** : ouvrir la PR (Refs #47), approuver et fusionner la PR #71, fermer la PR #52 obsolète, puis finaliser le clone vide et le tag `v1.0` sur le `main` final.
+- **Fait** : décisions D-05, D-08 à D-11 et D-19 à D-24 passées à « Validée » dans `docs/decisions.md` (19 communes reportées dans D-08) ; ligne H-3 réparée dans `docs/questions.md` ; ANO-06 précisée dans `docs/anomalies.md` et `app/dashboard.py` (TB-05) ; `main` (PR #70, #71 et #72, dont D-27 à D-31) fusionnée dans la branche.
+- **Décisions** : D-05, D-08 à D-11 et D-19 à D-24 validées → reportées dans `docs/decisions.md` (D-25 et D-26 laissées en « Proposée » en attendant le vote).
+- **Anomalies** : ANO-06 complétée (échelle 2021 non confirmée par le producteur).
+- **Bloquant / question** : vote de l'équipe attendu sur #47 pour D-25 à D-31 (et confirmation de Thikana sur la liste initiale).
+- **Prochaine étape** : faire approuver la PR #73 (`Refs #47`), puis tester sur un clone vide et poser `v1.0` sur le `main` final.
+
+### 2026-12-26 · Thikana · Cheffe de projet par intérim · Mise à jour des rôles
+- **Fait** : tableaux des rôles mis à jour (README et journal) ; issues de Noé réattribuées ; date de soutenance corrigée.
+- **Décisions** : D-31 (mise à jour des rôles), proposée → dans `docs/decisions.md`
+- **Anomalies** : aucune
+- **Bloquant / question** : réponse du commanditaire à Q-07 attendue avant de fusionner la PR #70
+- **Prochaine étape** : faire relire cette PR par Samuel
+
+### 2026-12-25 · Samuel · Tableau de bord et démonstration · Issue #67
+- **Fait** : 4 chiffres clés en tête de page (TB-01) ; « À retenir » en bas ; axe « Surcoût autoroute (cts/L) » ; textes raccourcis, nuances dans « Détails » ; formulation de H-3 corrigée (« sens attendu » : le prix baisse quand la remise augmente).
+- **Décisions** : D-30 (retour des chiffres clés, remplace D-28), proposée → déjà dans decisions.md
+- **Anomalies** : aucune
+- **Bloquant / question** : réponse à Q-07 attendue avant de fusionner la PR #70 ; nouveau relecteur à trouver (départ de Noé) ; TB-06 à mesurer sur l'ordinateur du jour J (8 s chez Samuel, 30 à 45 s chez Thikana le 06/12)
+- **Prochaine étape** : pousser la branche et demander la relecture de Hafsa ou Thikana
+
+### 2026-12-14 · Samuel · Responsable données · Issue #67
+- **Fait** : relecture de Noé sur la PR #70 traitée : années d'un seul mois ignorées dans « Quand » (bug du filtre 2022) ; titres et légendes alignés sur 03_analyse ; « À retenir » réécrit comme réponse au commanditaire ; cartes en hexagones remplacées par une carte des prix médians par département (dégradé viridis, code et prix dans chaque contour) et une carte des 5 communes les moins chères (marqueurs a à e), sur un fichier de contours IGN ; ligne Choc de « À retenir » alignée sur 03_analyse ; départ de la courbe à 1,31 €/L (première semaine entière) comme dans le notebook.
+- **Décisions** : D-29 (cartes sur contours : prix par département + 5 communes les moins chères, suppression du tableau des hypothèses) → reportée dans decisions.md
+- **Anomalies** : aucune
+- **Bloquant / question** : accord du commanditaire sur les contours à obtenir (Q-07, à envoyer par Noé), PR #70 non fusionnée avant ; licence du dépôt `france-geojson` à vérifier ; TB-01 confirmé par Noé (page sans bandeau, D-28) ; reformulation de H-3 (EF-05) à confirmer ; temps de chargement (TB-06) mesuré à environ 8 s (< 10 s)
+- **Prochaine étape** : faire envoyer Q-07 par Noé et vérifier la licence ; ne pas fusionner la PR #70 avant la réponse
+
+### 2026-12-13 · Samuel · Responsable données · Issue #67
+- **Fait** : tableau de bord relu avec Noé (PR #70) : thème clair, page ordonnée Quand, Où, Autoroute, Choc ; « Quand » aligné sur 03_analyse ; section Où : deux cartes en hexagones (prix médian par zone, 5 classes) avec les 5 communes les plus chères et les 5 moins chères numérotées, sans nouvelle source ; frise des chocs 2022 ; verdicts H-1 à H-4 dans les légendes (tableau des hypothèses supprimé). ruff OK, pytest 7 réussis.
+- **Décisions** : D-27 et D-28 déjà dans decisions.md ; suppression du tableau des hypothèses et carte en hexagones à la place des nuages de points → à reporter dans decisions.md
+- **Anomalies** : aucune
+- **Bloquant / question** : à confirmer par Noé : carte en hexagones à la place du nuage de points demandé, chiffres clés en tête de page (TB-01), reformulation de H-3 (EF-05) ; temps de chargement (TB-06) à remesurer
+- **Prochaine étape** : mesurer le temps de chargement puis traiter la relecture de Noé sur la PR #70
 
 ### 2026-12-10 · Hafsa · Responsable dépôt · Issue #68
 - **Fait** : sources et libellés de `evenements_chocs_2022()` alignés sur les communiqués officiels TotalEnergies (résultats T3 2022 pour le 15/11, le 16/11 et le 31/12), tableau « Autres événements 2022 » réparé (`docs/questions.md`), reformatage retiré de `decisions.md` et `journal.md`, `ruff` et `pytest` vérifiés.
