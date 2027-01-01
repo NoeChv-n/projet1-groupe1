@@ -19,7 +19,7 @@ _Mis à jour par le chef de projet au début de chaque semaine école et après 
 
 **Fait** : jointure (#35) ; H-1 à H-3 testées (#41, #42, #43) ; `03_analyse` exécutable de bout en bout (#44) ; `v0.3` posé (#46) ; tableau de bord bêta fusionné le 06/12 (#45, PR #63 et #66)
 **En cours** : recommandations (#57) ; soutenance (#59)
-**Bloquants** : tableau de bord absent de `v0.3` (fusionné après le tag, D-25) ; D-19 à D-25 à valider (#47)
+**Bloquants** : tableau de bord absent de `v0.3` (fusionné après le tag, D-25) ; votes restants sur D-25 à D-31 (#47)
 
 ---
 
@@ -30,6 +30,20 @@ _Les plus récentes en haut. Format produit par le LLM avec le mot « clôture �
 > **À quoi sert ce fichier** : c'est la mémoire commune de l'équipe et de nos LLM. Chacun le lit en début de session et y ajoute une entrée en fin de session.
 > **Ce qu'il ne remplace pas** : les décisions vont dans `decisions.md`, les anomalies dans `anomalies.md`, les questions au commanditaire dans `questions.md`. Ici on **renvoie** vers ces fichiers, on ne recopie pas.
 > **Règles** : l'entrée de journal est commitée dans la même PR que le travail qu'elle décrit. En cas de conflit sur ce fichier, on garde les deux blocs.
+
+### 2026-12-27 · Hafsa · Responsable dépôt · Issue #47
+- **Fait** : décisions D-05, D-08 à D-11 et D-19 à D-24 passées à « Validée » dans `docs/decisions.md` (19 communes reportées dans D-08) ; ligne H-3 réparée dans `docs/questions.md` ; ANO-06 précisée dans `docs/anomalies.md` et `app/dashboard.py` (TB-05) ; `main` (PR #70, #71 et #72, dont D-27 à D-31) fusionnée dans la branche.
+- **Décisions** : D-05, D-08 à D-11 et D-19 à D-24 validées → reportées dans `docs/decisions.md` (D-25 et D-26 laissées en « Proposée » en attendant le vote).
+- **Anomalies** : ANO-06 complétée (échelle 2021 non confirmée par le producteur).
+- **Bloquant / question** : vote de l'équipe attendu sur #47 pour D-25 à D-31 (et confirmation de Thikana sur la liste initiale).
+- **Prochaine étape** : faire approuver la PR #73 (`Refs #47`), puis tester sur un clone vide et poser `v1.0` sur le `main` final.
+
+### 2026-12-26 · Thikana · Cheffe de projet par intérim · Mise à jour des rôles
+- **Fait** : tableaux des rôles mis à jour (README et journal) ; issues de Noé réattribuées ; date de soutenance corrigée.
+- **Décisions** : D-31 (mise à jour des rôles), proposée → dans `docs/decisions.md`
+- **Anomalies** : aucune
+- **Bloquant / question** : réponse du commanditaire à Q-07 attendue avant de fusionner la PR #70
+- **Prochaine étape** : faire relire cette PR par Samuel
 
 ### 2026-12-25 · Samuel · Tableau de bord et démonstration · Issue #67
 - **Fait** : 4 chiffres clés en tête de page (TB-01) ; « À retenir » en bas ; axe « Surcoût autoroute (cts/L) » ; textes raccourcis, nuances dans « Détails » ; formulation de H-3 corrigée (« sens attendu » : le prix baisse quand la remise augmente).
@@ -51,12 +65,6 @@ _Les plus récentes en haut. Format produit par le LLM avec le mot « clôture �
 - **Anomalies** : aucune
 - **Bloquant / question** : à confirmer par Noé : carte en hexagones à la place du nuage de points demandé, chiffres clés en tête de page (TB-01), reformulation de H-3 (EF-05) ; temps de chargement (TB-06) à remesurer
 - **Prochaine étape** : mesurer le temps de chargement puis traiter la relecture de Noé sur la PR #70
-### 2026-12-26 · Thikana · Cheffe de projet par intérim · Mise à jour des rôles
-- **Fait** : tableaux des rôles mis à jour (README et journal) ; issues de Noé réattribuées ; date de soutenance corrigée.
-- **Décisions** : D-31 (mise à jour des rôles), proposée → dans `docs/decisions.md`
-- **Anomalies** : aucune
-- **Bloquant / question** : réponse du commanditaire à Q-07 attendue avant de fusionner la PR #70
-- **Prochaine étape** : faire relire cette PR par Samuel
 
 ### 2026-12-10 · Hafsa · Responsable dépôt · Issue #68
 - **Fait** : sources et libellés de `evenements_chocs_2022()` alignés sur les communiqués officiels TotalEnergies (résultats T3 2022 pour le 15/11, le 16/11 et le 31/12), tableau « Autres événements 2022 » réparé (`docs/questions.md`), reformatage retiré de `decisions.md` et `journal.md`, `ruff` et `pytest` vérifiés.

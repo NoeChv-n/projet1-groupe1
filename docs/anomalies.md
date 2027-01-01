@@ -100,9 +100,9 @@
 - **Colonne(s)** : `prix` (historique 2021)
 - **Description** : en 2021 les prix sont des entiers (médiane 1 499, min 301, max 4 493). En 2022 et 2023 ils sont en euros (médianes 1,903 et 1,872).
 - **Ampleur** : 209 501 lignes, soit toute l'année 2021.
-- **Cause probable** : changement d'échelle du fichier 2021, constaté sur les données. Non confirmé : la page « Données publiques » de prix-carburants.gouv.fr (consultée le 2026-11-17, version ancienne d'après le moteur de recherche) décrit `valeur` comme « Prix en euros » sans préciser d'échelle par année.
-- **Traitement retenu** : corrigé, division par 1 000 pour 2021, avant tous les seuils.
-- **Impact sur l'analyse** : sans correction, toute comparaison entre années serait fausse et tous les prix de 2021 passeraient en `NaN`.
+- **Cause probable** : changement d'échelle du fichier 2021, constaté sur les données mais **non confirmé par la documentation du producteur**. La page « Données publiques » de prix-carburants.gouv.fr (consultée le 2026-11-17) décrit `valeur` comme « Prix en euros » sans mentionner d'échelle différente selon les années.
+- **Traitement retenu** : corrigé, division par 1 000 pour 2021, avant tous les seuils. En l'absence de confirmation officielle du producteur, cette correction repose uniquement sur l'ordre de grandeur observé (médiane de 1 499 en 2021 contre 1,903 € en 2022 et 1,872 € en 2023).
+- **Impact sur l'analyse** : sans correction, toute comparaison entre années serait fausse et tous les prix de 2021 passeraient en `NaN`. L'absence de confirmation officielle du producteur est explicitement signalée dans les limites du README et du tableau de bord (TB-05).
 - **Détectée par / date** : Samuel, 2026-11-17 · #26
 
 ## ANO-07 · Prix très supérieurs au prix habituel de la station
