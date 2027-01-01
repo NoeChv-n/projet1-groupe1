@@ -1034,7 +1034,8 @@ st.caption(
 col_p1, col_p2, col_p3 = st.columns([6, 1, 1], vertical_alignment="center")
 col_p1.markdown(
     "⚠️ **Limites** : stations fermées sans ville (ANO-13) ; prix 2021 remis à l'échelle "
-    "(ANO-06) ; première semaine de 2021 (3 jours) écartée de la courbe ; remise à la pompe "
+    "(ANO-06, non confirmée par le producteur) ; première semaine de 2021 (3 jours) écartée "
+    "de la courbe ; remise à la pompe "
     "en 2022 ; seulement trois années, dont 2022 est très particulière ; communes classées souvent sur 5 à 7 stations ; une coïncidence avec un "
     "événement ne prouve pas un lien de cause. Voir « Détails »."
 )
@@ -1042,7 +1043,8 @@ with col_p2.popover("Détails", width="stretch"):
     st.markdown(
         "- **Stations fermées (ANO-13)** : l'historique contient des stations absentes "
         "du flux actuel, donc sans description complète (ville notamment).\n"
-        "- **Échelle des prix 2021 (ANO-06)** : remise à l'échelle avant calcul.\n"
+        "- **Échelle des prix 2021 (ANO-06)** : remise à l'échelle avant calcul, "
+        "constatée sur les données mais non confirmée par la documentation du producteur.\n"
         "- **Remise à la pompe 2022** : les changements de montant sont listés sous "
         "la courbe, avec leur source. Les autres variations ne sont que des "
         "coïncidences datées.\n"

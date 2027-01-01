@@ -196,14 +196,14 @@
 - **Décision** : `v0.3` est posé le 05/12 sur le merge de la PR #55 (`48390a7`), le premier état de `main` qui contient `03_analyse` exécutable de bout en bout. Le tableau de bord bêta (#45, non fusionné) n'y figure pas : sur ce commit, `app/dashboard.py` se lance mais n'affiche qu'un titre.
 - **Justification** : GIT-06 impose un tag par jalon. Le 05/12, la fin de PC3 était passée et #45 n'avait pas de date de fusion. On suit la même règle que D-14 : taguer le premier état de `main` qui contient les livrables du jalon, sans réécrire l'historique. #45 a été fusionnée le lendemain (PR #63, `d74d32d`) : le tag n'est pas déplacé, un tag déjà poussé ne se réécrit pas.
 - **Alternatives écartées** : attendre #45 (date de fusion inconnue le 05/12) ; déplacer `v0.3` sur `d74d32d` après coup (réécrit un tag publié) ; ne pas poser `v0.3` (exigence non remplie).
-- **Statut** : Validée en équipe le 2026-12-27 (commentaire sur #47)
+- **Statut** : Proposée (Noé), à valider en équipe
 
 ## D-26 · Fin des grèves des raffineries de l'automne 2022 : borne indicative au 2022-10-20
 - **Date** : 2026-12-10
 - **Décision** : dans `evenements_chocs_2022()`, fixer `date_fin` au `2022-10-20` pour les grèves des raffineries (début au `2022-09-27`) et préciser dans le libellé qu'il s'agit d'une fin progressive vers la mi-octobre (date indicative).
 - **Justification** : aucune source officielle ne donne une date unique de fin de conflit (reprise progressive selon les sites), mais le tableau de bord (#67) et `variations_hebdo_extremes()` ont besoin d'une borne `date_fin` pour tracer la bande et calculer le chevauchement (D-22, QA-4.3, issue #68).
 - **Alternatives écartées** : laisser `date_fin` vide (empêche le tracé de la période sur le graphique) ; présenter le `2022-10-20` comme une date officielle certaine (inexact).
-- **Statut** : Validée en équipe le 2026-12-27 (commentaire sur #47)
+- **Statut** : Proposée (Hafsa), à valider en équipe
 
 ## D-27 · Périodes de la remise de l'État reconstruites dans le tableau de bord
 - **Date** : 2026-12-10
